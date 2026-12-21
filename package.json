@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.8",
-    "oxlint": "1.80.0",
+    "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
     "turbo": "2.11.17",
     "typescript": "5.9.3"
