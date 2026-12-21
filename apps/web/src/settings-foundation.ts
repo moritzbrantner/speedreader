@@ -72,6 +72,8 @@ type SettingsBrowserModule = Readonly<{
 }>;
 
 declare global {
+  // Augmenting the global Window requires interface declaration merging; a type alias cannot.
+  // oxlint-disable-next-line typescript/consistent-type-definitions
   interface Window {
     speedreaderSettingsBrowser?: SettingsBrowserModule;
     speedreaderSettingsBrowserError?: string;
@@ -281,7 +283,7 @@ export function semanticRoleModesFromValues(
   for (const role of speedreaderSemanticRoles) {
     const value = values[semanticSettingIds[role]];
     const mode = value?.type === "choice" ? value.value : "default";
-    if (mode === "include" || mode === "exclude") roleModes[role] = mode;
+    if (mode === "include" || mode === "exclude") { roleModes[role] = mode; }
   }
 
   return roleModes;
@@ -434,7 +436,7 @@ function loadSettingsBrowserModule(): Promise<SettingsBrowserModule> {
     const existing = document.querySelector<HTMLScriptElement>(
       "script[data-speedreader-settings-browser]",
     );
-    if (existing !== null) return;
+    if (existing !== null) { return; }
 
     const script = document.createElement("script");
     script.type = "module";

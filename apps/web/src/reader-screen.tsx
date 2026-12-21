@@ -70,8 +70,8 @@ export function ReaderScreen() {
     }
   }, [reader]);
   const toggle = useCallback(() => {
-    if (reader.isPlaying) reader.pause();
-    else reader.play();
+    if (reader.isPlaying) { reader.pause(); }
+    else { reader.play(); }
   }, [reader]);
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export function ReaderScreen() {
   }, []);
 
   useEffect(() => {
-    if (!reader.restored) return;
+    if (!reader.restored) { return; }
     let active = true;
 
     void createSpeedreaderSettingsController(reader.settings)
@@ -95,7 +95,7 @@ export function ReaderScreen() {
         applyReaderSettings(snapshot.reader);
       })
       .catch((error) => {
-        if (!active) return;
+        if (!active) { return; }
         setSettingsStatus(
           error instanceof Error
             ? `Shared settings are unavailable: ${error.message}`
@@ -112,13 +112,13 @@ export function ReaderScreen() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) { return; }
       if (event.code === "Space") {
         event.preventDefault();
         toggle();
       }
-      if (event.code === "ArrowLeft") reader.seek(reader.progress.chunkIndex - 1);
-      if (event.code === "ArrowRight") reader.seek(reader.progress.chunkIndex + 1);
+      if (event.code === "ArrowLeft") { reader.seek(reader.progress.chunkIndex - 1); }
+      if (event.code === "ArrowRight") { reader.seek(reader.progress.chunkIndex + 1); }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -144,7 +144,7 @@ export function ReaderScreen() {
   };
 
   const importPdf = async (file: File | undefined) => {
-    if (file === undefined) return;
+    if (file === undefined) { return; }
     setImportError(undefined);
     setWebImportStatus(undefined);
     setPreviewPdf(undefined);
@@ -161,7 +161,7 @@ export function ReaderScreen() {
   };
 
   const importWebPage = async () => {
-    if (webUrl.trim() === "") return;
+    if (webUrl.trim() === "") { return; }
     setImportError(undefined);
     setWebImportStatus(undefined);
     setPreviewPdf(undefined);
@@ -183,6 +183,14 @@ export function ReaderScreen() {
     } else {
       setImportError(result.message);
     }
+  };
+
+  // Extractors report expected failures as results; this only catches unexpected rejections.
+  const reportImportFailure = (error: unknown) => {
+    setImportingPdf(false);
+    setImportingWebPage(false);
+    setDesktopProgress(undefined);
+    setImportError(error instanceof Error ? error.message : "The import failed unexpectedly.");
   };
 
   const openNativeDocument = async () => {
@@ -207,7 +215,7 @@ export function ReaderScreen() {
     roleModes: SemanticRoleModes,
     regionOverrides: SemanticRegionOverrides,
   ) => {
-    if (!extraction?.ok) return;
+    if (!extraction?.ok) { return; }
     reader.setReadingText(projectDocumentText(extraction.document, roleModes, regionOverrides));
   };
 
@@ -219,8 +227,8 @@ export function ReaderScreen() {
       const fallback: Partial<Record<DocumentTextRole, SemanticFilterMode>> = {
         ...semanticRoleModes,
       };
-      if (mode === "default") delete fallback[role];
-      else fallback[role] = mode;
+      if (mode === "default") { delete fallback[role]; }
+      else { fallback[role] = mode; }
       nextRoleModes = fallback;
     }
     setSemanticRoleModes(nextRoleModes);
@@ -344,7 +352,7 @@ export function ReaderScreen() {
               aria-label="Import web page"
               onSubmit={(event) => {
                 event.preventDefault();
-                void importWebPage();
+                importWebPage().catch(reportImportFailure);
               }}
               className="source-option-form"
             >
@@ -377,11 +385,11 @@ export function ReaderScreen() {
                 type="file"
                 accept="application/pdf"
                 disabled={importingPdf}
-                onChange={(event) => void importPdf(event.target.files?.[0])}
+                onChange={(event) => importPdf(event.target.files?.[0]).catch(reportImportFailure)}
               />
             </label>
             {desktopAvailable ? (
-              <button className="source-action-button" type="button" onClick={() => void openNativeDocument()}>
+              <button className="source-action-button" type="button" onClick={() => openNativeDocument().catch(reportImportFailure)}>
                 Open local text or PDF
               </button>
             ) : null}

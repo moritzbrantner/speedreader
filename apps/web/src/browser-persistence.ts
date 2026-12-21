@@ -77,14 +77,14 @@ function createLocalStorage(
     },
     async write(serialized) {
       const storage = environment().localStorage;
-      if (storage === undefined) throw new Error("Browser storage is unavailable");
+      if (storage === undefined) { throw new Error("Browser storage is unavailable"); }
       storage.setItem(localStorageKey, serialized);
     },
   };
 }
 
 function openDatabase(indexedDB: IDBFactory | undefined): Promise<IDBDatabase> {
-  if (indexedDB === undefined) return Promise.reject(new Error("IndexedDB is unavailable"));
+  if (indexedDB === undefined) { return Promise.reject(new Error("IndexedDB is unavailable")); }
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 1);
     request.onupgradeneeded = () => {
@@ -99,7 +99,7 @@ function openDatabase(indexedDB: IDBFactory | undefined): Promise<IDBDatabase> {
 }
 
 function browserEnvironment(): BrowserPersistenceEnvironment {
-  if (typeof window === "undefined") return {};
+  if (typeof window === "undefined") { return {}; }
   let indexedDB: IDBFactory | undefined;
   let localStorage: Storage | undefined;
   try {

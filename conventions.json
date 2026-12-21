@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "registry": "coding-agent-conventions",
   "modules": [
-    "react"
+    "dependencies",
+    "git",
+    "nextjs",
+    "playwright",
+    "react",
+    "rust",
+    "typescript"
   ]
 }

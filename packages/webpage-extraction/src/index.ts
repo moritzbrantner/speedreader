@@ -178,7 +178,7 @@ export function parseRemoteReaderResponse(
       );
       continue;
     }
-    if (/^\|?\s*:?-{3,}/.test(line)) continue;
+    if (/^\|?\s*:?-{3,}/.test(line)) { continue; }
     if (line.startsWith("|")) {
       flushParagraph();
       regions.push(
@@ -216,7 +216,7 @@ export function createTextRegion(
 
 export function normalizeWebUrl(input: string): URL | undefined {
   const trimmed = input.trim();
-  if (trimmed === "") return undefined;
+  if (trimmed === "") { return undefined; }
   if (/^[a-z][a-z\d+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
     return undefined;
   }
@@ -272,10 +272,10 @@ export function isSafeForRemoteReader(url: URL): boolean {
   ) {
     return hostname.includes(".");
   }
-  if (octets[0] === 10 || octets[0] === 127 || octets[0] === 0) return false;
-  if (octets[0] === 169 && octets[1] === 254) return false;
-  if (octets[0] === 192 && octets[1] === 168) return false;
-  if (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) return false;
+  if (octets[0] === 10 || octets[0] === 127 || octets[0] === 0) { return false; }
+  if (octets[0] === 169 && octets[1] === 254) { return false; }
+  if (octets[0] === 192 && octets[1] === 168) { return false; }
+  if (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) { return false; }
   return true;
 }
 
@@ -289,7 +289,7 @@ function limitRegions(
   for (const region of regions) {
     const separatorLength = limited.length === 0 ? 0 : 1;
     const remaining = maximumCharacters - usedCharacters - separatorLength;
-    if (remaining <= 0) break;
+    if (remaining <= 0) { break; }
 
     if (region.text.length <= remaining) {
       limited.push(region);

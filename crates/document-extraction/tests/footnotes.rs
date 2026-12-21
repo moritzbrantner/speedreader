@@ -89,8 +89,14 @@ fn accepts_common_markers_but_keeps_explicit_ocr_block_roles_stronger() {
     )
     .unwrap();
 
-    assert_eq!(document.pages[0].regions[0].role, DocumentTextRole::Footnote);
-    assert_eq!(document.pages[0].regions[1].role, DocumentTextRole::Footnote);
+    assert_eq!(
+        document.pages[0].regions[0].role,
+        DocumentTextRole::Footnote
+    );
+    assert_eq!(
+        document.pages[0].regions[1].role,
+        DocumentTextRole::Footnote
+    );
     assert_eq!(document.pages[0].regions[2].role, DocumentTextRole::Caption);
     assert_eq!(
         document.pages[0].regions[2].evidence,

@@ -49,7 +49,7 @@ export function regionIncludedBySemanticFilters(
   const regionOverride = regionOverrides[
     semanticRegionKey(pageNumber, region.sourceLineIndex)
   ];
-  if (regionOverride !== undefined) return regionOverride;
+  if (regionOverride !== undefined) { return regionOverride; }
 
   switch (roleModes[region.role] ?? "default") {
     case "include":
@@ -66,11 +66,11 @@ export function projectDocumentText(
   roleModes: SemanticRoleModes = {},
   regionOverrides: SemanticRegionOverrides = {},
 ): string {
-  if (document.pages.length === 0) return document.text;
+  if (document.pages.length === 0) { return document.text; }
 
   return document.pages
     .map((page) => {
-      if (page.regions === undefined || page.regions.length === 0) return page.text;
+      if (page.regions === undefined || page.regions.length === 0) { return page.text; }
 
       return page.regions
         .filter((region) =>
@@ -100,9 +100,9 @@ export function semanticRoleStats(
 
     for (const page of document.pages) {
       for (const region of page.regions ?? []) {
-        if (region.role !== role) continue;
+        if (region.role !== role) { continue; }
         regionCount += 1;
-        if (region.includeInReading) defaultIncludedCount += 1;
+        if (region.includeInReading) { defaultIncludedCount += 1; }
         if (
           regionIncludedBySemanticFilters(
             page.pageNumber,

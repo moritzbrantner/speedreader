@@ -41,12 +41,12 @@ export function semanticPreviewOverlays(
 
   for (const region of page.regions ?? []) {
     const key = semanticRegionKey(page.pageNumber, region.sourceLineIndex);
-    if (!shouldShowRegion(region, key, roleModes, regionOverrides)) continue;
+    if (!shouldShowRegion(region, key, roleModes, regionOverrides)) { continue; }
 
     const bounds =
       normalizedOcrBounds(page, region) ??
       matchedTextBounds(region, textLines, usedTextLines);
-    if (bounds === undefined) continue;
+    if (bounds === undefined) { continue; }
 
     overlays.push({
       key,
@@ -111,15 +111,15 @@ function matchedTextBounds(
   usedTextLines: Set<number>,
 ): PreviewBounds | undefined {
   const target = normalizeMatchText(region.text);
-  if (target.length === 0) return undefined;
+  if (target.length === 0) { return undefined; }
 
   const exactMatches: number[] = [];
   const partialMatches: number[] = [];
 
   for (const [index, line] of lines.entries()) {
-    if (usedTextLines.has(index)) continue;
+    if (usedTextLines.has(index)) { continue; }
     const candidate = normalizeMatchText(line.text);
-    if (candidate.length === 0) continue;
+    if (candidate.length === 0) { continue; }
     if (candidate === target) {
       exactMatches.push(index);
       continue;
@@ -133,7 +133,7 @@ function matchedTextBounds(
   }
 
   const matches = exactMatches.length > 0 ? exactMatches : partialMatches;
-  if (matches.length === 0) return undefined;
+  if (matches.length === 0) { return undefined; }
 
   const selected = selectBestMatch(matches, lines, region.role);
   usedTextLines.add(selected);
@@ -148,12 +148,12 @@ function selectBestMatch(
   return matches.reduce((best, candidate) => {
     const bestBounds = lines[best]?.bounds;
     const candidateBounds = lines[candidate]?.bounds;
-    if (bestBounds === undefined) return candidate;
-    if (candidateBounds === undefined) return best;
+    if (bestBounds === undefined) { return candidate; }
+    if (candidateBounds === undefined) { return best; }
 
     const bestScore = positionScore(bestBounds, role);
     const candidateScore = positionScore(candidateBounds, role);
-    if (candidateScore < bestScore) return candidate;
+    if (candidateScore < bestScore) { return candidate; }
     return best;
   });
 }
@@ -170,7 +170,11 @@ function positionScore(bounds: PreviewBounds, role: DocumentTextRole): number {
       return Math.abs(0.9 - center);
     case "heading":
       return Math.abs(0.2 - center);
-    default:
+    case "content":
+    case "caption":
+    case "table":
+    case "form":
+    case "sidebar":
       return 0;
   }
 }
@@ -186,13 +190,13 @@ function normalizeMatchText(value: string): string {
 }
 
 function clampBounds(bounds: PreviewBounds | undefined): PreviewBounds | undefined {
-  if (bounds === undefined) return undefined;
+  if (bounds === undefined) { return undefined; }
 
   const left = clampUnit(bounds.left);
   const top = clampUnit(bounds.top);
   const right = clampUnit(bounds.left + bounds.width);
   const bottom = clampUnit(bounds.top + bounds.height);
-  if (right <= left || bottom <= top) return undefined;
+  if (right <= left || bottom <= top) { return undefined; }
 
   return {
     left,

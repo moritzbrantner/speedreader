@@ -28,12 +28,12 @@ function requiredBridge(
   bridge: () => DesktopPersistenceBridge | undefined,
 ): DesktopPersistenceBridge {
   const value = bridge();
-  if (value === undefined) throw new Error("Desktop persistence is unavailable");
+  if (value === undefined) { throw new Error("Desktop persistence is unavailable"); }
   return value;
 }
 
 function desktopBridge(): DesktopPersistenceBridge | undefined {
-  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return undefined;
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) { return undefined; }
   return {
     async load() {
       const { invoke } = await import("@tauri-apps/api/core");

@@ -14,7 +14,7 @@ let pdfjsPromise;
 let ocrPromise;
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type !== "extract") return;
+  if (event.data?.type !== "extract") { return; }
   void extract(event.data).catch((error) => {
     self.postMessage({
       type: "error",
@@ -57,7 +57,7 @@ async function extract({ requestId, pdf, assetBase }) {
         const height = Math.max(1, Math.ceil(viewport.height));
         const canvas = new OffscreenCanvas(width, height);
         const context = canvas.getContext("2d", { willReadFrequently: true });
-        if (context === null) throw new Error("This browser cannot create an off-screen PDF canvas.");
+        if (context === null) { throw new Error("This browser cannot create an off-screen PDF canvas."); }
 
         await page.render({ canvasContext: context, viewport }).promise;
         const image = context.getImageData(0, 0, width, height);

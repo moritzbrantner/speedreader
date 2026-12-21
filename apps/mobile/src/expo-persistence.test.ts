@@ -2,7 +2,7 @@ import { expect, mock, test } from "bun:test";
 
 import { createEmptyPersistedReaderState } from "@moritzbrantner/speed-reading/persistence";
 
-mock.module("expo-file-system", () => ({
+await mock.module("expo-file-system", () => ({
   documentDirectory: "file:///documents/",
   readAsStringAsync: async () => "",
   writeAsStringAsync: async () => undefined,
@@ -15,7 +15,7 @@ test("persists reader state in Expo document storage", async () => {
   const persistence = createExpoReaderPersistence({
     stateFileUri: "file:///documents/reader-state.json",
     async read() {
-      if (contents === undefined) throw new Error("missing");
+      if (contents === undefined) { throw new Error("missing"); }
       return contents;
     },
     async write(_uri, serialized) {

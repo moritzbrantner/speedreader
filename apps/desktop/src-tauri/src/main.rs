@@ -2,7 +2,7 @@
 
 mod commands;
 
-fn main() {
+fn main() -> tauri::Result<()> {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
@@ -11,5 +11,4 @@ fn main() {
             commands::save_reader_state
         ])
         .run(tauri::generate_context!())
-        .expect("failed to run speedreader desktop");
 }

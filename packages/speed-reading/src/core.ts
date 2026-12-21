@@ -34,13 +34,13 @@ export function segmentsFromText(
   text: string,
   segmentation: SegmentationPolicy = "whitespace",
 ): readonly string[] {
-  if (segmentation === "whitespace") return wordsFromText(text);
+  if (segmentation === "whitespace") { return wordsFromText(text); }
 
   return text.match(/\p{L}[\p{L}\p{M}\p{N}'’-]*[.!?,;:…]*/gu) ?? [];
 }
 
 export function pivotIndex(word: string): number {
-  if (word.length === 0) return 0;
+  if (word.length === 0) { return 0; }
   return Math.min(word.length - 1, Math.floor(word.length * 0.35));
 }
 
@@ -82,8 +82,8 @@ export function millisecondsPerChunk(
 }
 
 export function punctuationMultiplier(text: string): number {
-  if (/[.!?…][”"')\]]*$/u.test(text)) return 1.6;
-  if (/[,;:][”"')\]]*$/u.test(text)) return 1.2;
+  if (/[.!?…][”"')\]]*$/u.test(text)) { return 1.6; }
+  if (/[,;:][”"')\]]*$/u.test(text)) { return 1.2; }
   return 1;
 }
 

@@ -75,7 +75,7 @@ test("can include or exclude entire semantic roles", () => {
 
 test("individual region overrides take precedence over a role filter", () => {
   const region = document.pages[0]?.regions?.[4];
-  if (region === undefined) throw new Error("Expected footer fixture region.");
+  if (region === undefined) { throw new Error("Expected footer fixture region."); }
 
   expect(
     regionIncludedBySemanticFilters(

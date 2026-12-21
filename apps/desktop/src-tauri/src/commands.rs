@@ -385,9 +385,10 @@ fn recognize_segmented_page(
     document.blocks = blocks;
     document.language = language;
     document.attributes = attributes.unwrap_or_default();
-    document
-        .attributes
-        .insert("layoutMode".to_string(), "segmented_printed_page".to_string());
+    document.attributes.insert(
+        "layoutMode".to_string(),
+        "segmented_printed_page".to_string(),
+    );
     document
         .attributes
         .insert("segmentCount".to_string(), texts.len().to_string());
@@ -434,10 +435,7 @@ fn detect_printed_text_regions(image: &ImageView<'_>) -> Result<Vec<PageRegion>,
         }
 
         let active_columns = (0..image.width)
-            .filter(|x| {
-                (top..bottom)
-                    .any(|y| image.luma(*x, y) <= PRINTED_TEXT_LUMA_THRESHOLD)
-            })
+            .filter(|x| (top..bottom).any(|y| image.luma(*x, y) <= PRINTED_TEXT_LUMA_THRESHOLD))
             .collect::<Vec<_>>();
         for (left, right) in spans_from_active_positions(&active_columns, horizontal_gap) {
             let width = right.saturating_sub(left);
@@ -566,8 +564,18 @@ mod tests {
             240,
             140,
             &[
-                PageRegion { x: 20, y: 20, width: 120, height: 8 },
-                PageRegion { x: 20, y: 70, width: 140, height: 8 },
+                PageRegion {
+                    x: 20,
+                    y: 20,
+                    width: 120,
+                    height: 8,
+                },
+                PageRegion {
+                    x: 20,
+                    y: 70,
+                    width: 140,
+                    height: 8,
+                },
             ],
         );
         let regions = detect_printed_text_regions(&image.as_view()).unwrap();
@@ -582,10 +590,30 @@ mod tests {
             400,
             150,
             &[
-                PageRegion { x: 20, y: 20, width: 130, height: 8 },
-                PageRegion { x: 250, y: 20, width: 130, height: 8 },
-                PageRegion { x: 20, y: 80, width: 130, height: 8 },
-                PageRegion { x: 250, y: 80, width: 130, height: 8 },
+                PageRegion {
+                    x: 20,
+                    y: 20,
+                    width: 130,
+                    height: 8,
+                },
+                PageRegion {
+                    x: 250,
+                    y: 20,
+                    width: 130,
+                    height: 8,
+                },
+                PageRegion {
+                    x: 20,
+                    y: 80,
+                    width: 130,
+                    height: 8,
+                },
+                PageRegion {
+                    x: 250,
+                    y: 80,
+                    width: 130,
+                    height: 8,
+                },
             ],
         );
         let regions = detect_printed_text_regions(&image.as_view()).unwrap();
@@ -611,7 +639,12 @@ mod tests {
         let image = synthetic_page(
             200,
             200,
-            &[PageRegion { x: 20, y: 20, width: 160, height: 80 }],
+            &[PageRegion {
+                x: 20,
+                y: 20,
+                width: 160,
+                height: 80,
+            }],
         );
         let mut backend = FixtureBackend::default();
         let request = OcrRequest::new().preserve_layout(true);
@@ -629,8 +662,18 @@ mod tests {
             240,
             140,
             &[
-                PageRegion { x: 20, y: 20, width: 120, height: 8 },
-                PageRegion { x: 20, y: 70, width: 140, height: 8 },
+                PageRegion {
+                    x: 20,
+                    y: 20,
+                    width: 120,
+                    height: 8,
+                },
+                PageRegion {
+                    x: 20,
+                    y: 70,
+                    width: 140,
+                    height: 8,
+                },
             ],
         );
         let mut backend = FixtureBackend::default();
@@ -656,8 +699,18 @@ mod tests {
             240,
             140,
             &[
-                PageRegion { x: 20, y: 20, width: 120, height: 8 },
-                PageRegion { x: 20, y: 70, width: 140, height: 8 },
+                PageRegion {
+                    x: 20,
+                    y: 20,
+                    width: 120,
+                    height: 8,
+                },
+                PageRegion {
+                    x: 20,
+                    y: 70,
+                    width: 140,
+                    height: 8,
+                },
             ],
         );
         let mut backend = FixtureBackend::default();

@@ -27,9 +27,9 @@ async function pickExpoDocument(): Promise<DocumentPickerResult> {
     multiple: false,
   });
 
-  if (result.canceled) return { status: "cancelled" };
+  if (result.canceled) { return { status: "cancelled" }; }
   const asset = result.assets[0];
-  if (asset === undefined) return { status: "cancelled" };
+  if (asset === undefined) { return { status: "cancelled" }; }
 
   return {
     status: "picked",

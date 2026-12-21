@@ -205,15 +205,15 @@ export function fingerprintText(text: string): string {
 }
 
 function isPersistedReaderState(value: unknown): value is PersistedReaderState {
-  if (!isRecord(value) || value.version !== persistedReaderVersion) return false;
-  if (value.currentDocumentId !== undefined && typeof value.currentDocumentId !== "string") return false;
-  if (!isReaderPreferences(value.preferences)) return false;
+  if (!isRecord(value) || value.version !== persistedReaderVersion) { return false; }
+  if (value.currentDocumentId !== undefined && typeof value.currentDocumentId !== "string") { return false; }
+  if (!isReaderPreferences(value.preferences)) { return false; }
   if (
     !Array.isArray(value.recentDocuments) ||
     value.recentDocuments.length > maximumRecentDocuments ||
     !value.recentDocuments.every(isReadingDocument)
-  ) return false;
-  if (!Array.isArray(value.progress) || !value.progress.every(isReadingProgress)) return false;
+  ) { return false; }
+  if (!Array.isArray(value.progress) || !value.progress.every(isReadingProgress)) { return false; }
 
   const documentIds = value.recentDocuments.map((document) => document.id);
   const progressIds = value.progress.map((progress) => progress.documentId);

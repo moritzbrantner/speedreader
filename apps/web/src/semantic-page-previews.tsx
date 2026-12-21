@@ -90,7 +90,7 @@ export function SemanticPagePreviews({
     setPreviewError(undefined);
     setLoading(true);
 
-    void (async () => {
+    (async () => {
       try {
         const pdfjs = (await import("pdfjs-dist")) as unknown as PdfJsModule;
         const assetBase = new URL("./", globalThis.document.baseURI);
@@ -103,11 +103,11 @@ export function SemanticPagePreviews({
         pdfDocument = await pdfjs.getDocument({ data: bytes }).promise;
 
         for (const extractedPage of readingDocument.pages) {
-          if (cancelled) break;
+          if (cancelled) { break; }
           const page = await pdfDocument.getPage(extractedPage.pageNumber);
           const preview = await renderPagePreview(page, extractedPage.pageNumber);
           page.cleanup();
-          if (cancelled) break;
+          if (cancelled) { break; }
 
           setPreviews((current) => ({
             ...current,
@@ -123,14 +123,15 @@ export function SemanticPagePreviews({
           );
         }
       } finally {
-        if (!cancelled) setLoading(false);
-        if (pdfDocument !== undefined) await pdfDocument.destroy();
+        if (!cancelled) { setLoading(false); }
+        if (pdfDocument !== undefined) { await pdfDocument.destroy(); }
       }
-    })();
+      // Rendering failures surface through setPreviewError above; only a failed cleanup remains.
+    })().catch(() => undefined);
 
     return () => {
       cancelled = true;
-      if (pdfDocument !== undefined) void pdfDocument.destroy();
+      if (pdfDocument !== undefined) { pdfDocument.destroy().catch(() => undefined); }
     };
   }, [file, readingDocument]);
 
@@ -138,7 +139,7 @@ export function SemanticPagePreviews({
     const counts: Record<number, number> = {};
     for (const page of readingDocument.pages) {
       const preview = previews[page.pageNumber];
-      if (preview === undefined) continue;
+      if (preview === undefined) { continue; }
       counts[page.pageNumber] = semanticPreviewOverlays(
         page,
         preview.textLines,
@@ -289,7 +290,7 @@ async function renderPagePreview(
   canvas.width = Math.max(1, Math.ceil(renderViewport.width));
   canvas.height = Math.max(1, Math.ceil(renderViewport.height));
   const context = canvas.getContext("2d", { alpha: false });
-  if (context === null) throw new Error("This browser cannot render PDF previews.");
+  if (context === null) { throw new Error("This browser cannot render PDF previews."); }
 
   await page.render({
     canvasContext: context,
@@ -316,7 +317,7 @@ function buildPreviewTextLines(
     .filter((fragment): fragment is TextFragment => fragment !== undefined)
     .sort((left, right) => {
       const vertical = left.bounds.top - right.bounds.top;
-      if (Math.abs(vertical) > 0.004) return vertical;
+      if (Math.abs(vertical) > 0.004) { return vertical; }
       return left.bounds.left - right.bounds.left;
     });
 
@@ -380,7 +381,7 @@ function textFragment(
 }
 
 function isPdfTextItem(value: unknown): value is PdfTextItem {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== "object" || value === null) { return false; }
   const item = value as Record<string, unknown>;
   return (
     typeof item.str === "string" &&

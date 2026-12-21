@@ -42,6 +42,13 @@ function ControlledHarness() {
   return null;
 }
 
+function harnessStatus(playing: boolean, completed: boolean): ReadingSession["status"] {
+  if (playing) {
+    return "playing";
+  }
+  return completed ? "complete" : "paused";
+}
+
 function TextHarness({ text }: { text: string }) {
   const reader = useSpeedReader(text);
   controller = {
@@ -55,7 +62,7 @@ function TextHarness({ text }: { text: string }) {
         text,
         settings: reader.settings,
         chunkIndex: reader.progress.chunkIndex,
-        status: reader.isPlaying ? "playing" : reader.progress.completed ? "complete" : "paused",
+        status: harnessStatus(reader.isPlaying, reader.progress.completed),
       } satisfies ReadingSession,
     },
   };

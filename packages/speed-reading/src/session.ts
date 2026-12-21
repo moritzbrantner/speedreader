@@ -56,11 +56,12 @@ export function createReadingSession(
 export function snapshotFor(session: ReadingSession): ReadingSessionSnapshot {
   const chunks = chunksFor(session.text, session.settings);
   const progress = progressFor(chunks, session.chunkIndex);
-  const normalizedStatus: ReadingSessionStatus = progress.completed
-    ? "complete"
-    : session.status === "complete"
-      ? "paused"
-      : session.status;
+  let normalizedStatus: ReadingSessionStatus = session.status;
+  if (progress.completed) {
+    normalizedStatus = "complete";
+  } else if (session.status === "complete") {
+    normalizedStatus = "paused";
+  }
 
   return {
     chunks,
