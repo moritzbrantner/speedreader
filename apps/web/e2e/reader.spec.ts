@@ -79,7 +79,7 @@ test("keeps the centered reader above side-by-side source choices", async ({ pag
     playBox === null ||
     nextBox === null ||
     webActionBox === null
-  ) return;
+  ) { return; }
 
   const focusCenter = focusBox.x + focusBox.width / 2;
   expect(Math.abs(focusCenter - viewport.width / 2)).toBeLessThan(24);
@@ -111,7 +111,7 @@ test("keeps long unbroken chunks inside the centered reader on narrow screens", 
   const chunkBox = await chunk.boundingBox();
   expect(focusBox).not.toBeNull();
   expect(chunkBox).not.toBeNull();
-  if (focusBox === null || chunkBox === null) return;
+  if (focusBox === null || chunkBox === null) { return; }
 
   expect(chunkBox.x).toBeGreaterThanOrEqual(focusBox.x - 1);
   expect(chunkBox.x + chunkBox.width).toBeLessThanOrEqual(focusBox.x + focusBox.width + 1);

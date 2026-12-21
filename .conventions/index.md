@@ -47,9 +47,11 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - **REPO-016 — Public repositories provide a useful GitHub Pages surface** — Public repositories should expose a maintained GitHub Pages site unless the repository records an explicit reason to opt out. ([details](modules/base/conventions/repository/README.md))
 - **REPO-017 — Public claims must not exceed verified capability** — README text, Pages surfaces, generated reports, release notes, PR descriptions, benchmark summaries, and demos must distinguish verified capability from experimental, advisory, simulated, or planned behavior when the distinction matters. ([details](modules/base/conventions/repository/README.md))
 - **REPO-018 — Track the current shared convention authority** — Consumer repositories select applicable `coding-agent-conventions` modules but do not pin the shared convention repository to a commit, tag, or historical snapshot. ([details](modules/base/conventions/repository/README.md))
-- **REPO-019 — Update documentation with the behavior it describes** — A change that alters documented behavior, commands, boundaries, or vocabulary updates the affected `README.md`, `CONTEXT.md`, `AGENTS.md`, or `docs/` in the same change. ([details](modules/base/conventions/repository/README.md))
+- **REPO-019 — Update documentation with the behavior it describes** — Before completing an implementation change, review affected documentation, including applicable `AGENTS.md`, `CLAUDE.md`, `README.md`, `CONTEXT.md`, and linked specifications and instructions. Keep documented behavior, commands, boundaries, vocabulary, and navigation aligned with the resulting implementation in the same change. ([details](modules/base/conventions/repository/README.md))
 - **REPO-020 — Record consequential decisions with the change** — Implementation does not require a separate planning issue first. ([details](modules/base/conventions/repository/README.md))
 - **REPO-021 — Converge maintained repositories on canonical workflow profiles** — Maintained repositories that use GitHub Actions select a canonical workflow profile from the shared `reusable-workflows` profile catalog rather than independently inventing top-level GitHub workflow topology. ([details](modules/base/conventions/repository/README.md))
+- **REPO-022 — Scope agent instructions by repository hierarchy** — Keep root `AGENTS.md` concise: repository-wide invariants, ownership boundaries, entry points, validation gates, and links to canonical context. ([details](modules/base/conventions/repository/README.md))
+- **REPO-023 — Keep repository workspaces bounded and reclaimable** — At task completion and during routine local maintenance, remove verified disposable worktrees and task-owned generated artifacts no longer needed. Do not leave a completed task's workspace behind without a reason. ([details](modules/base/conventions/repository/README.md))
 - **REP-001 — Green verification introduces no new warnings** — New and cleaned repositories should treat compiler and linter warnings as failures. ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-002 — Mechanize stable preferences before instructing agents** — Prefer ecosystem-native compiler options, formatters, linters, analyzers, schemas, tests, and configuration over prose instructions for mechanically decidable policy. ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-003 — Generated outputs are disposable local state by default** — Do not commit generated artifacts when source inputs plus a deterministic generator can reproduce them. ([details](modules/base/conventions/reproducibility/README.md))
@@ -57,7 +59,7 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - **REP-005 — Control time, randomness, and generated identities where behavior depends on them** — Put clocks, randomness, and ID generation behind a controllable seam only when behavior depends on them. ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-006 — Keep machine time and locale semantics explicit** — Represent instants and machine-readable timestamps in UTC unless the domain explicitly requires another zone. ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-007 — Compare floating-point results by their semantic contract** — Exact comparison is appropriate when exactness is part of the contract or a value is merely carried through unchanged. ([details](modules/base/conventions/reproducibility/README.md))
-- **REP-008 — Keep toolchains current** — Track the latest stable release of every toolchain whenever possible (owner decision 2026-10-21, reaffirmed 2026-10-23): CI installs Bun `latest`, Rust `stable`, and Node LTS (`lts/*`, not the Current line). Workflows do not pass exact toolchain versions; reusable-workflow inputs such as `bun_version` stay optional, default to latest, and are omitted by callers. ([details](modules/base/conventions/reproducibility/README.md))
+- **REP-008 — Keep toolchains current** — Track the latest stable release of each required toolchain whenever possible (owner decision 2026-10-21, reaffirmed 2026-10-23): use Bun `latest`, Rust `stable`, and Node LTS (`lts/*`, not the Current line). ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-009 — Unused implementation code is not part of a green baseline** — Unused private code, imports, variables, parameters, and unreachable implementation paths should fail deterministic verification where the language can detect them. ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-010 — Handle closed variants exhaustively and unknown external values explicitly** — Closed enums, variants, and discriminated unions owned by the application should be handled exhaustively so adding a new case creates a deterministic failure at affected callers. ([details](modules/base/conventions/reproducibility/README.md))
 - **REP-011 — Keep repository text portable** — Source, configuration, documentation, scripts, fixtures, and machine-readable text use UTF-8 and LF by default. ([details](modules/base/conventions/reproducibility/README.md))
@@ -112,6 +114,31 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - **SEC-003 — Validate data when it crosses a trust boundary** — Validate HTTP/API input, CLI input, files, messages, external-service responses, deserialized records, and other untrusted data when it enters the trusted domain. ([details](modules/base/conventions/security/README.md))
 - **SEC-004 — Verify downloaded executable/build inputs** — External tools, binaries, archives, and artifacts used in deterministic setup, build, or release paths are version-pinned and verified with a cryptographic checksum, signature, immutable release identity, or equivalent ecosystem-native integrity mechanism. ([details](modules/base/conventions/security/README.md))
 - **SEC-005 — Treat reusable browser state and captured sessions as sensitive** — Cookies, storage state, session tokens, authenticated profiles, HARs, traces, screenshots, and videos may contain credentials, personal data, or other sensitive information. ([details](modules/base/conventions/security/README.md))
+- **DEP-001 — Keep publication out of ordinary development** — Develop cross-repository changes against source revisions rather than publishing packages to unblock feature work. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-002 — Version bumps belong to release work** — Keep package versions compatible during source-development work when possible. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-003 — Bound cross-repository task expansion by ownership** — A normal implementation task may cross repository boundaries when each changed repository owns a necessary part of the same capability or contract. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-004 — Require a reason for a new independently versioned package** — Add functionality to an existing coherent package by default. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-005 — Separate development proof from release proof** — Source-mode checks prove that the working source graph is correct. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-006 — Publish frontend packages only for real external consumers** — Keep application-local JavaScript or TypeScript packages source-local. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-007 — Keep private source graphs local to the coding workspace** — For private cross-repository dependencies, prefer exact sibling repositories or worktrees owned by the outer coding workspace rather than authenticated Git fallback inside the dependency resolver. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-008 — Keep repository dependencies directional** — Put broadly reusable contracts and primitives below the domain repositories that consume them. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-009 — Depend on capability surfaces, not upstream topology** — Consume the smallest stable public surface that represents the required capability. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-010 — Give every versioned package one canonical owner** — A versioned package or crate must have one canonical repository responsible for source changes, compatibility, tests, and releases. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-011 — Treat source overrides as development mechanics** — Exact source overrides may substitute unpublished revisions during cross-repository development, but they must preserve the intended public dependency direction. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-012 — Let maintained dependencies advance** — Applications, internal tooling, and other leaf deliverables may follow current compatible releases without exact version pins. Do not add a fleet-wide exact-version requirement. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-013 — Make dependency changes explicit transactions** — Install and verification commands follow the repository's declared dependency strategy. When it uses a committed lockfile, ordinary checks should not silently rewrite it. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-014 — Keep production dependency graphs acyclic by default** — Production package, module, project, and repository dependency graphs should be acyclic where the ecosystem can model and verify the relationship. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-015 — Centralize automated dependency update policy** — Use Renovate as the canonical routine dependency-update engine for repositories adopting these conventions. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-016 — Choose distribution by source ownership** — When upstream remains responsible for implementation changes, compatibility, fixes, and releases, consume the capability through the ecosystem's normal package or dependency mechanism. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **DEP-017 — Prove dependency ranges as a clean consumer** — Treat the repository's locked development graph, the minimum compatibility point declared by peer ranges, and a fresh registry resolution as three different pieces of evidence. ([details](modules/dependencies/conventions/dependencies/README.md))
+- **GIT-001 — Every agent run has an explicit baseline** — Define the source-of-truth starting point; do not assume a local or remote ref is current. ([details](modules/git/conventions/git/README.md))
+- **GIT-002 — Separate implementation from publishing** — Implementation produces candidate changes; integration, pushing, merging, and publishing are separate steps. ([details](modules/git/conventions/git/README.md))
+- **GIT-003 — Use tiered local hooks without duplicating validation logic** — Pre-commit runs only very fast deterministic checks such as format checks, linting, schema/config validation, forbidden-pattern checks, and secret scanning. ([details](modules/git/conventions/git/README.md))
+- **GIT-004 — Keep CI actions current** — Use maintained upstream release tags for external GitHub Actions and the current branch for shared in-house reusable workflows when their interface is compatible. ([details](modules/git/conventions/git/README.md))
+- **GIT-005 — Use repository checks as reported by GitHub** — Run relevant code checks through the repository's normal local or GitHub CI paths. Do not add a second exact-head validation workflow, receipt, or runner-identity check solely to re-prove GitHub's check association. ([details](modules/git/conventions/git/README.md))
+- **GIT-006 — Agents integrate their own green changes** — Executable implementation changes use a branch named `agent/<short-topic>`; open a PR and merge only after applicable repository checks pass. ([details](modules/git/conventions/git/README.md))
+- **GIT-007 — Commit in small, focused steps** — Each commit makes one coherent change and has a message that states that change. ([details](modules/git/conventions/git/README.md))
+- **GIT-008 — Keep active task branches current without rewriting shared work** — Refresh the integration target before starting or resuming work. Rebase an agent-owned task branch onto its actual current integration target when behind and before final integration validation, unless the repository or a dependent branch requires another integration strategy. ([details](modules/git/conventions/git/README.md))
 - **TS-001 — Prefer TypeScript over JavaScript for authored code** — Use TypeScript for application code, libraries, tests, build tooling, scripts, and configuration code whenever the selected runtime or tool supports TypeScript directly or through the repository's normal build pipeline. ([details](modules/typescript/technologies/typescript/README.md))
 - **TS-002 — Model invalid states out of the type system** — Prefer types, especially discriminated unions, that make invalid combinations unrepresentable. ([details](modules/typescript/technologies/typescript/README.md))
 - **TS-003 — Prefer type over interface** — Use type aliases instead of interfaces for TypeScript models and declarations. ([details](modules/typescript/technologies/typescript/README.md))
@@ -132,6 +159,16 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - **REACT-011 — Build component systems in layers** — Prefer a component vocabulary that composes low-level primitives and behavior into reusable domain building blocks, then feature-level compositions and pages or screens. ([details](modules/react/technologies/typescript/react/README.md))
 - **REACT-012 — Expose explicit composition seams** — Make optional regions explicit composition points when consumers reasonably need to replace, omit, or reorder them. Prefer named subcomponents, slots, children, or small compound-component APIs over a growing collection of `showX`, `hideY`, `variant`, and `mode` props. ([details](modules/react/technologies/typescript/react/README.md))
 - **REACT-013 — Extract stable reuse, not speculative universality** — Keep a domain-specific component local while its semantics are still changing. Do not generalize a one-off component only because it is large. ([details](modules/react/technologies/typescript/react/README.md))
+- **NEXT-001 — Prefer the donut pattern** — Keep the tree server-rendered by default; add focused client boundaries only for interactive behavior. ([details](modules/nextjs/technologies/typescript/react/nextjs/README.md))
+- **NEXT-002 — Keep page-specific code local** — Keep code used by one route in its local scope; move it only when real reuse broadens ownership. ([details](modules/nextjs/technologies/typescript/react/nextjs/README.md))
+- **BUN-001 — Use Bun as the default JavaScript toolchain** — Use Bun for packages, scripts, and JavaScript/TypeScript where required tooling supports it. ([details](modules/tooling/technologies/tooling/README.md))
+- **TAILWIND-001 — Prefer Tailwind CSS when practical** — Prefer Tailwind for application styling when utility classes preserve ownership near the markup. ([details](modules/tooling/technologies/tooling/README.md))
+- **TAILWIND-002 — Use semantic tokens and named variants** — Use semantic tokens and named variants for visual decisions. ([details](modules/tooling/technologies/tooling/README.md))
+- **PLAYWRIGHT-001 — Test critical observable workflows** — Cover user-visible workflows that focused tests cannot prove using accessible selectors, URLs, and observable outcomes. ([details](modules/playwright/technologies/tooling/playwright/README.md))
+- **PLAYWRIGHT-002 — Own the environment and preserve failure evidence** — Explicitly provision servers, data, services, ports, and teardown; retain enough artifacts to reproduce failures. ([details](modules/playwright/technologies/tooling/playwright/README.md))
+- **RUST-001 — Encode invariants in types** — Prefer types that make invalid domain states unrepresentable. ([details](modules/rust/technologies/rust/README.md))
+- **RUST-002 — Avoid `unwrap` and `expect` in normal production control flow** — Handle or propagate recoverable errors explicitly. ([details](modules/rust/technologies/rust/README.md))
+- **RUST-003 — Do not clone merely to satisfy the borrow checker** — Treat unnecessary cloning as a signal to inspect ownership boundaries first. ([details](modules/rust/technologies/rust/README.md))
 
 ## Installed modules
 
@@ -152,6 +189,14 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - [modules/base/conventions/scripts/README.md](modules/base/conventions/scripts/README.md)
 - [modules/base/conventions/security/README.md](modules/base/conventions/security/README.md)
 
+### dependencies
+
+- [modules/dependencies/conventions/dependencies/README.md](modules/dependencies/conventions/dependencies/README.md)
+
+### git
+
+- [modules/git/conventions/git/README.md](modules/git/conventions/git/README.md)
+
 ### typescript
 
 - [modules/typescript/technologies/typescript/README.md](modules/typescript/technologies/typescript/README.md)
@@ -165,6 +210,24 @@ Read this section first. Open the linked managed source when a rule is relevant,
 
 - [modules/react/technologies/typescript/react/README.md](modules/react/technologies/typescript/react/README.md)
 - [modules/react/technologies/typescript/react/REACT-004.json](modules/react/technologies/typescript/react/REACT-004.json)
+
+### nextjs
+
+- [modules/nextjs/technologies/typescript/react/nextjs/README.md](modules/nextjs/technologies/typescript/react/nextjs/README.md)
+
+### tooling
+
+- [modules/tooling/technologies/tooling/README.md](modules/tooling/technologies/tooling/README.md)
+- [modules/tooling/technologies/tooling/BUN-001.json](modules/tooling/technologies/tooling/BUN-001.json)
+
+### playwright
+
+- [modules/playwright/technologies/tooling/playwright/README.md](modules/playwright/technologies/tooling/playwright/README.md)
+
+### rust
+
+- [modules/rust/technologies/rust/README.md](modules/rust/technologies/rust/README.md)
+- [modules/rust/technologies/rust/RUST-002.json](modules/rust/technologies/rust/RUST-002.json)
 
 ## Companion configuration assets
 

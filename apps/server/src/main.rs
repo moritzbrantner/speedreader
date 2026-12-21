@@ -26,17 +26,13 @@ struct ExtractRequestPage {
 }
 
 #[tokio::main]
-async fn main() {
+async fn main() -> std::io::Result<()> {
     let app = Router::new()
         .route("/extract", post(extract))
         .route("/extract/pdf", post(extract_pdf))
         .with_state(AppState);
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3001")
-        .await
-        .expect("server bind address is a fixed local invariant");
-    axum::serve(listener, app)
-        .await
-        .expect("server should run until the process is stopped");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3001").await?;
+    axum::serve(listener, app).await
 }
 
 async fn extract(

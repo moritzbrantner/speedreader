@@ -41,7 +41,10 @@ fn derives_column_major_order_without_changing_the_current_text_projection() {
         document.pages[0].reading_order.strategy,
         DocumentReadingOrderStrategy::ColumnMajor
     );
-    assert_eq!(document.pages[0].reading_order.region_indices, vec![0, 2, 1, 3]);
+    assert_eq!(
+        document.pages[0].reading_order.region_indices,
+        vec![0, 2, 1, 3]
+    );
 }
 
 #[test]

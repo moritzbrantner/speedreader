@@ -126,7 +126,7 @@ export function ReaderScreen({
   }, [documentImporter, reader]);
 
   const importWebPage = useCallback(async () => {
-    if (webUrl.trim() === "") return;
+    if (webUrl.trim() === "") { return; }
     setImportState({ status: "importing" });
     const result = await webPageImporter.importWebPage(webUrl);
     if (!result.ok) {
@@ -154,7 +154,7 @@ export function ReaderScreen({
     roleModes: SemanticRoleModes,
     regionOverrides: SemanticRegionOverrides,
   ) => {
-    if (semanticDocument === undefined) return;
+    if (semanticDocument === undefined) { return; }
     reader.setReadingText(projectDocumentText(semanticDocument, roleModes, regionOverrides));
   };
 
@@ -162,8 +162,8 @@ export function ReaderScreen({
     const nextRoleModes: Partial<Record<DocumentTextRole, SemanticFilterMode>> = {
       ...semanticRoleModes,
     };
-    if (mode === "default") delete nextRoleModes[role];
-    else nextRoleModes[role] = mode;
+    if (mode === "default") { delete nextRoleModes[role]; }
+    else { nextRoleModes[role] = mode; }
     setSemanticRoleModes(nextRoleModes);
     applySemanticProjection(nextRoleModes, semanticRegionOverrides);
   };
@@ -184,7 +184,7 @@ export function ReaderScreen({
   const resetSemanticFilters = () => {
     setSemanticRoleModes({});
     setSemanticRegionOverrides({});
-    if (semanticDocument !== undefined) reader.setReadingText(semanticDocument.text);
+    if (semanticDocument !== undefined) { reader.setReadingText(semanticDocument.text); }
   };
 
   const updateSourceText = (text: string) => {
@@ -340,7 +340,7 @@ export function ReaderScreen({
 type Theme = (typeof themes)[keyof typeof themes];
 
 function ImportStatus({ state, theme }: Readonly<{ state: ImportState; theme: Theme }>) {
-  if (state.status === "idle" || state.status === "importing") return null;
+  if (state.status === "idle" || state.status === "importing") { return null; }
   return (
     <Text
       accessibilityLiveRegion="polite"
@@ -376,7 +376,7 @@ function SemanticFiltersPanel({
   const roleStats = semanticRoleStats(document, roleModes, regionOverrides)
     .filter((stats) => stats.regionCount > 0);
   const reviewRegions = semanticReviewRegions(document);
-  if (roleStats.length === 0) return null;
+  if (roleStats.length === 0) { return null; }
 
   const hasOverrides =
     Object.keys(roleModes).length > 0 || Object.keys(regionOverrides).length > 0;
@@ -445,7 +445,7 @@ function SemanticFiltersPanel({
                         { color: selected ? theme.actionText : theme.text },
                       ]}
                     >
-                      {mode === "default" ? "Default" : mode === "include" ? "Include" : "Exclude"}
+                      {semanticLabel(mode)}
                     </Text>
                   </Pressable>
                 );
@@ -528,11 +528,11 @@ function ReaderPanel({
   const canGoBack = reader.progress.chunkIndex > 0;
   const canGoForward = reader.progress.chunkIndex < reader.progress.totalChunks;
   const togglePlayback = () => {
-    if (completed) reader.seek(0);
-    else if (reader.isPlaying) reader.pause();
-    else reader.play();
+    if (completed) { reader.seek(0); }
+    else if (reader.isPlaying) { reader.pause(); }
+    else { reader.play(); }
   };
-  const playbackLabel = completed ? "Restart" : reader.isPlaying ? "Pause" : "Play";
+  const playbackLabel = playbackLabelFor(completed, reader.isPlaying);
   const progressText = `${reader.progress.chunkIndex} of ${reader.progress.totalChunks} chunks`;
 
   return (
@@ -631,7 +631,7 @@ function ReaderPanel({
 
 function PivotedChunk({ reader, theme }: Readonly<{ reader: SpeedReaderController; theme: Theme }>) {
   const chunk = reader.currentChunk;
-  if (chunk === undefined) return null;
+  if (chunk === undefined) { return null; }
   return (
     <>
       {chunk.text.slice(0, chunk.pivot)}
@@ -743,8 +743,13 @@ function semanticLabel(value: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
+function playbackLabelFor(completed: boolean, playing: boolean): string {
+  if (completed) { return "Restart"; }
+  return playing ? "Pause" : "Play";
+}
+
 function progressPercent(reader: SpeedReaderController): number {
-  if (reader.progress.totalChunks === 0) return 0;
+  if (reader.progress.totalChunks === 0) { return 0; }
   return (reader.progress.chunkIndex / reader.progress.totalChunks) * 100;
 }
 

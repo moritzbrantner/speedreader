@@ -20,7 +20,7 @@ test("imports directly readable text without using the remote reader", async () 
     url: "https://example.com/article",
     extractionMode: "browser",
   });
-  if (result.ok) expect(result.document.text).toBe("Direct article text");
+  if (result.ok) { expect(result.document.text).toBe("Direct article text"); }
 });
 
 test("falls back to a remote reader for public sites that block browser fetching", async () => {
@@ -28,7 +28,7 @@ test("falls back to a remote reader for public sites that block browser fetching
   const result = await extractWebPageDocument("https://example.com/story", {
     fetchImplementation: async (url) => {
       requests.push(url);
-      if (requests.length === 1) throw new TypeError("Failed to fetch");
+      if (requests.length === 1) { throw new TypeError("Failed to fetch"); }
       return new Response([
         "Title: Useful story",
         "URL Source: https://example.com/story",

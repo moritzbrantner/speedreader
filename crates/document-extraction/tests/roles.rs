@@ -58,10 +58,7 @@ fn classifies_canonical_ocr_block_hints_without_changing_the_reading_projection(
     for region in &document.pages[0].regions[..4] {
         assert!(region.include_in_reading);
         assert_eq!(region.confidence, None);
-        assert_eq!(
-            region.evidence,
-            vec![DocumentTextEvidence::OcrBlockHint]
-        );
+        assert_eq!(region.evidence, vec![DocumentTextEvidence::OcrBlockHint]);
     }
     assert!(document.pages[0].regions[4].evidence.is_empty());
 }
@@ -74,7 +71,11 @@ impl CanonicalOcr for MarginPrecedenceOcr {
         let page = page_number.to_string();
         Ok(CanonicalOcrResult::Structured(ocr_document(
             &format!("Magazine\n{body}\n{page}"),
-            &[("heading", "Magazine"), ("paragraph", &body), ("paragraph", &page)],
+            &[
+                ("heading", "Magazine"),
+                ("paragraph", &body),
+                ("paragraph", &page),
+            ],
         )))
     }
 

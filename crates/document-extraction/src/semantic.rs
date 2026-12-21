@@ -1,5 +1,3 @@
-use std::fmt::Write as _;
-
 use semantic_core::{
     Annotation, ConceptId, Confidence, EntityId, Evidence, EvidenceKey, EvidenceValue, Producer,
     ProducerId, SemanticContractError,
@@ -43,11 +41,11 @@ pub fn semantic_annotations(
                 .iter()
                 .copied()
                 .map(document_evidence_observation)
-                .collect();
+                .collect::<Result<_, _>>()?;
 
             annotations.push(Annotation {
                 subject,
-                concept: document_role_concept(region.role),
+                concept: document_role_concept(region.role)?,
                 confidence,
                 producer: Some(producer.clone()),
                 evidence,
@@ -59,8 +57,7 @@ pub fn semantic_annotations(
 }
 
 /// Stable speedreader-owned concept identifier for a document role.
-#[must_use]
-pub fn document_role_concept(role: DocumentTextRole) -> ConceptId {
+pub fn document_role_concept(role: DocumentTextRole) -> Result<ConceptId, SemanticContractError> {
     ConceptId::new(match role {
         DocumentTextRole::Content => "speedreader:document-role:content",
         DocumentTextRole::Heading => "speedreader:document-role:heading",
@@ -73,7 +70,6 @@ pub fn document_role_concept(role: DocumentTextRole) -> ConceptId {
         DocumentTextRole::Footer => "speedreader:document-role:footer",
         DocumentTextRole::PageNumber => "speedreader:document-role:page-number",
     })
-    .expect("speedreader document-role concept identifiers are non-empty")
 }
 
 fn semantic_document_id(document: &ReadingDocument) -> EntityId {
@@ -81,16 +77,13 @@ fn semantic_document_id(document: &ReadingDocument) -> EntityId {
     // never from filtered reading text, reading order, role assignments, or display policy.
     let mut material = String::new();
     for page in &document.pages {
-        write!(material, "page:{};", page.page_number)
-            .expect("writing to an in-memory string cannot fail");
+        material.push_str(&format!("page:{};", page.page_number));
         for region in &page.regions {
-            write!(
-                material,
+            material.push_str(&format!(
                 "line:{}:bytes:{}:",
                 region.source_line_index,
                 region.text.len()
-            )
-            .expect("writing to an in-memory string cannot fail");
+            ));
             material.push_str(&region.text);
             material.push(';');
         }
@@ -99,8 +92,10 @@ fn semantic_document_id(document: &ReadingDocument) -> EntityId {
     EntityId::derive(&["speedreader", "reading-document-source-v1", &material])
 }
 
-fn document_evidence_observation(evidence: DocumentTextEvidence) -> Evidence {
-    Evidence::Observation {
+fn document_evidence_observation(
+    evidence: DocumentTextEvidence,
+) -> Result<Evidence, SemanticContractError> {
+    Ok(Evidence::Observation {
         feature: EvidenceKey::new(match evidence {
             DocumentTextEvidence::TopMargin => "speedreader:document-evidence:top-margin",
             DocumentTextEvidence::BottomMargin => "speedreader:document-evidence:bottom-margin",
@@ -126,10 +121,9 @@ fn document_evidence_observation(evidence: DocumentTextEvidence) -> Evidence {
             DocumentTextEvidence::SecondaryColumnSupport => {
                 "speedreader:document-evidence:secondary-column-support"
             }
-        })
-        .expect("speedreader document evidence identifiers are non-empty"),
+        })?,
         value: EvidenceValue::Boolean(true),
-    }
+    })
 }
 
 #[cfg(test)]

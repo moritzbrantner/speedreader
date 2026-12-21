@@ -18,6 +18,7 @@ import {
   currentReadingDocument,
   restoreReadingSession,
   updatePersistedReaderState,
+  type PersistedReaderState,
   type ReaderPersistence,
   type ReadingDocument,
 } from "./persistence";
@@ -69,13 +70,13 @@ export function useReadingSession(options: UseReadingSessionOptions): ReadingSes
   const snapshot = snapshotFor(session);
   const dispatch = useCallback((event: ReadingSessionEvent) => {
     const nextSession = transitionReadingSession(session, event);
-    if (options.session === undefined) setUncontrolledSession(nextSession);
+    if (options.session === undefined) { setUncontrolledSession(nextSession); }
     options.onSessionChange?.(nextSession);
   }, [options, session]);
 
   useEffect(() => {
     const { currentChunk, session: currentSession } = snapshot;
-    if (currentSession.status !== "playing" || currentChunk === undefined) return;
+    if (currentSession.status !== "playing" || currentChunk === undefined) { return; }
 
     const timer = setTimeout(
       () => dispatch({ type: "step", direction: 1 }),
@@ -96,16 +97,19 @@ export function useSpeedReader(
     () => createReadingSession(text, { chunkSize, segmentation, wordsPerMinute }),
     [chunkSize, segmentation, text, wordsPerMinute],
   );
-  const [session, setSession] = useState<ReadingSession>(initialSession);
-
-  useEffect(() => {
-    setSession(initialSession);
-  }, [initialSession]);
-
-  const { dispatch, snapshot } = useReadingSession({
-    session,
-    onSessionChange: setSession,
+  // A new text or settings source restarts the session; derive that during render instead of
+  // resetting state from an effect (REACT-004).
+  const [tracked, setTracked] = useState<{ source: ReadingSession; session: ReadingSession }>({
+    source: initialSession,
+    session: initialSession,
   });
+  const session = tracked.source === initialSession ? tracked.session : initialSession;
+  const onSessionChange = useCallback(
+    (nextSession: ReadingSession) => setTracked({ source: initialSession, session: nextSession }),
+    [initialSession],
+  );
+
+  const { dispatch, snapshot } = useReadingSession({ session, onSessionChange });
 
   const seek = useCallback((chunkIndex: number) => dispatch({ type: "seek", chunkIndex }), [dispatch]);
 
@@ -156,17 +160,17 @@ export function useDurableSpeedReader(
 
     let active = true;
     setRestored(false);
-    void persistence.load()
-      .catch(() => undefined)
-      .then((loaded) => {
-        if (!active) return;
-        const state = loaded ?? createEmptyPersistedReaderState();
-        const restoredDocument = currentReadingDocument(state) ?? initialDocument;
-        persistedState.current = state;
-        setDocument(restoredDocument);
-        setSession(restoreReadingSession(restoredDocument, state));
-        setRestored(true);
-      });
+    const restore = (loaded: PersistedReaderState | undefined) => {
+      if (!active) { return; }
+      const state = loaded ?? createEmptyPersistedReaderState();
+      const restoredDocument = currentReadingDocument(state) ?? initialDocument;
+      persistedState.current = state;
+      setDocument(restoredDocument);
+      setSession(restoreReadingSession(restoredDocument, state));
+      setRestored(true);
+    };
+    // An unreadable store starts from an empty state rather than blocking the reader.
+    persistence.load().then(restore, () => restore(undefined));
 
     return () => {
       active = false;
@@ -174,7 +178,7 @@ export function useDurableSpeedReader(
   }, [initialDocument, persistence]);
 
   useEffect(() => {
-    if (!restored || persistence === undefined) return;
+    if (!restored || persistence === undefined) { return; }
     const next = updatePersistedReaderState(
       persistedState.current,
       document,

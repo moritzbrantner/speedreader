@@ -91,7 +91,10 @@ These are repository-layout defaults, not requirements that every repository cre
 
 ## REPO-019 — Update documentation with the behavior it describes
 
-- A change that alters documented behavior, commands, boundaries, or vocabulary updates the affected `README.md`, `CONTEXT.md`, `AGENTS.md`, or `docs/` in the same change.
+- Before completing an implementation change, review affected documentation, including applicable `AGENTS.md`, `CLAUDE.md`, `README.md`, `CONTEXT.md`, and linked specifications and instructions. Keep documented behavior, commands, boundaries, vocabulary, and navigation aligned with the resulting implementation in the same change.
+- Replace or delete superseded instructions, obsolete implementation descriptions, and redundant prose; do not merely append new guidance beside old guidance or relocate redundant material to another required read. Keep agent instructions concise and single-sourced (`REPO-022`).
+- Preserve required decision history, evidence, and still-supported contracts. If superseded material must remain, identify it as historical or non-authoritative and link to its current replacement; do not let it govern new work.
+- Ask the owner how to reconcile affected documentation when the change would supersede an owner-approved decision or when intended policy, behavior, or scope is unclear. Routine factual corrections and removal of verified redundant text need no approval; do not silently reinterpret owner intent.
 
 ## REPO-020 — Record consequential decisions with the change
 
@@ -105,3 +108,18 @@ These are repository-layout defaults, not requirements that every repository cre
 - Any workflow outside the selected profile is an explicit repository-local exception with a concrete reason.
 - Repository-owned commands and deterministic tooling continue to own validation semantics; the shared workflow profile owns only GitHub workflow topology, canonical caller roles, and reusable hosted mechanics.
 
+## REPO-022 — Scope agent instructions by repository hierarchy
+
+- Keep root `AGENTS.md` concise: repository-wide invariants, ownership boundaries, entry points, validation gates, and links to canonical context.
+- At meaningful subsystem, package, or domain boundaries, use nested `AGENTS.md` for local architecture, contracts, and verification that do not apply elsewhere. Do not create instruction files for every directory or duplicate inherited rules.
+- Before changing a path, read its applicable root-to-directory instruction chain; for cross-boundary changes, resolve the chains for every affected scope. Apply REPO-002, preserving broader invariants unless a deliberate local exception explicitly overrides them.
+- Keep detailed domain knowledge, architectural decisions, and procedures in their canonical sources; link to them from the narrowest relevant instruction file.
+- Where Claude Code guidance is provided, use a colocated `CLAUDE.md` containing only `@AGENTS.md` at each applicable scope. `AGENTS.md` is the single instruction authority; do not maintain parallel policy text.
+
+## REPO-023 — Keep repository workspaces bounded and reclaimable
+
+- At task completion and during routine local maintenance, remove verified disposable worktrees and task-owned generated artifacts no longer needed. Do not leave a completed task's workspace behind without a reason.
+- Fetch and prune obsolete remote-tracking references; delete merged task branches only when their current tips are verified integrated and no remaining work, active pull request, dependent branch, or persistent branch purpose requires them.
+- Preserve dirty, locked, shared, or otherwise active worktrees, unmerged commits, untracked user data, and protected or persistent release, distribution, and deployment branches. Age or a closed pull request alone does not authorize deletion.
+- Identify reclaimable space by worktree, Git object store, generated build output, and dependency cache. Report ambiguous candidates instead of deleting them; use normal Git maintenance without aggressive pruning or reflog expiration.
+- Use the repository's existing tooling for maintenance, and prefer centrally owned deterministic inspection and cleanup over per-repository scripts. Cleanup must not bypass ownership boundaries, follow external symlinks, or discard other users' work.

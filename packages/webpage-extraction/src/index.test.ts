@@ -91,7 +91,7 @@ test("keeps capped document text and semantic regions consistent", async () => {
   });
 
   expect(result.ok).toBeTrue();
-  if (!result.ok) return;
+  if (!result.ok) { return; }
 
   const regions = result.document.pages[0]?.regions ?? [];
   const projected = regions

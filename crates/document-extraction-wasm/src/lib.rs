@@ -101,7 +101,10 @@ pub struct BrowserOcr {
 #[wasm_bindgen]
 impl BrowserOcr {
     #[wasm_bindgen(constructor)]
-    pub fn new(detection_model: Vec<u8>, recognition_model: Vec<u8>) -> Result<BrowserOcr, JsValue> {
+    pub fn new(
+        detection_model: Vec<u8>,
+        recognition_model: Vec<u8>,
+    ) -> Result<BrowserOcr, JsValue> {
         let detection_model = Model::load(detection_model).map_err(into_js_error)?;
         let recognition_model = Model::load(recognition_model).map_err(into_js_error)?;
         let engine = OcrEngine::new(OcrEngineParams {

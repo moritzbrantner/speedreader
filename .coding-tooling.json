@@ -2,7 +2,15 @@
   "schemaVersion": 1,
   "profile": "repository-foundation-v1",
   "tiers": {
-    "fast": ["lint", "typecheck", "build", "test:unit"]
+    "fast": ["format:check", "lint", "typecheck", "test:unit"],
+    "full": ["format:check", "lint", "typecheck", "test", "build"],
+    "e2e": ["test:e2e"]
   },
-  "requiredCapabilities": ["lint", "typecheck", "build", "test:unit"]
+  "requiredCapabilities": ["format:check", "lint", "typecheck", "build", "test", "test:unit"],
+  "optionalCapabilities": ["test:e2e"],
+  "capabilityCommands": {
+    "apps/desktop/src-tauri": {
+      "test:unit": ["cargo", "test", "--locked", "--bins"]
+    }
+  }
 }

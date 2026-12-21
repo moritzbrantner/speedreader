@@ -23,7 +23,7 @@ function nativeHost(name: string) {
     React.createElement(name, props, children);
 }
 
-mock.module("react-native", () => ({
+await mock.module("react-native", () => ({
   ActivityIndicator: nativeHost("ActivityIndicator"),
   KeyboardAvoidingView: nativeHost("KeyboardAvoidingView"),
   Platform: { OS: "ios" },
@@ -37,7 +37,7 @@ mock.module("react-native", () => ({
   useWindowDimensions: () => dimensions,
   View: nativeHost("View"),
 }));
-mock.module("@moritzbrantner/speed-reading/react", () => ({
+await mock.module("@moritzbrantner/speed-reading/react", () => ({
   useDurableSpeedReader: ({ initialDocument }: Readonly<{
     initialDocument: Readonly<{ text: string }>;
   }>) => {
@@ -275,7 +275,7 @@ function renderReader(
       />,
     );
   });
-  if (renderer === undefined) throw new Error("Reader did not render");
+  if (renderer === undefined) { throw new Error("Reader did not render"); }
   return renderer;
 }
 

@@ -22,7 +22,8 @@
     "react/set-state-in-effect": "warn",
     "react/set-state-in-render": "warn",
     "react/static-components": "warn",
-    "react/use-memo": "warn"
+    "react/use-memo": "warn",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
   },
   "overrides": [
     {

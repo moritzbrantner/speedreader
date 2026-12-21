@@ -25,13 +25,13 @@ export async function openDesktopDocument(
   onProgress: (progress: DesktopExtractionProgress) => void,
   bridge: DesktopDocumentBridge | undefined = desktopDocumentBridge(),
 ): Promise<DesktopOpenResult> {
-  if (bridge === undefined) return { status: "unavailable" };
+  if (bridge === undefined) { return { status: "unavailable" }; }
 
   try {
     const value = await bridge.open((progress) => {
-      if (isDesktopExtractionProgress(progress)) onProgress(progress);
+      if (isDesktopExtractionProgress(progress)) { onProgress(progress); }
     });
-    if (value === null) return { status: "cancelled" };
+    if (value === null) { return { status: "cancelled" }; }
     if (!isOpenedDocument(value)) {
       return { status: "error", message: "The desktop shell returned an invalid reading document." };
     }
@@ -42,7 +42,7 @@ export async function openDesktopDocument(
 }
 
 function desktopDocumentBridge(): DesktopDocumentBridge | undefined {
-  if (!isDesktopShell()) return undefined;
+  if (!isDesktopShell()) { return undefined; }
   return {
     async open(onProgress) {
       const { Channel, invoke } = await import("@tauri-apps/api/core");
@@ -57,16 +57,16 @@ function isOpenedDocument(value: unknown): value is Readonly<{
   fileName: string;
   document: ReadingDocument;
 }> {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== "object" || value === null) { return false; }
   const opened = value as Record<string, unknown>;
   return typeof opened.fileName === "string" && isReadingDocument(opened.document);
 }
 
 function isDesktopExtractionProgress(value: unknown): value is DesktopExtractionProgress {
-  if (typeof value !== "object" || value === null || !("event" in value)) return false;
+  if (typeof value !== "object" || value === null || !("event" in value)) { return false; }
   const progress = value as Record<string, unknown>;
-  if (progress.event === "reading") return true;
-  if (typeof progress.data !== "object" || progress.data === null) return false;
+  if (progress.event === "reading") { return true; }
+  if (typeof progress.data !== "object" || progress.data === null) { return false; }
   const data = progress.data as Record<string, unknown>;
   switch (progress.event) {
     case "selected":
@@ -85,6 +85,6 @@ function desktopErrorMessage(error: unknown): string {
   if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
     return error.message;
   }
-  if (typeof error === "string" && error !== "") return error;
+  if (typeof error === "string" && error !== "") { return error; }
   return "The desktop shell could not open this document.";
 }

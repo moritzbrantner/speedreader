@@ -28,14 +28,14 @@ export async function extractPdfInBrowser(
   return await new Promise<ReadingDocument>((resolve, reject) => {
     worker.addEventListener("message", (event: MessageEvent<WorkerMessage>) => {
       const message = event.data;
-      if (message.requestId !== requestId) return;
+      if (message.requestId !== requestId) { return; }
       if (message.type === "progress") {
         onProgress?.(message.progress);
         return;
       }
       worker.terminate();
-      if (message.type === "result") resolve(message.document as ReadingDocument);
-      else reject(new Error(message.message));
+      if (message.type === "result") { resolve(message.document as ReadingDocument); }
+      else { reject(new Error(message.message)); }
     });
     worker.addEventListener("error", (event) => {
       worker.terminate();

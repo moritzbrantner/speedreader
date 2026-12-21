@@ -1,5 +1,4 @@
-import type { ReadingDocument } from "./document-extraction";
-import type { PdfExtractionAdapter } from "./document-extraction";
+import { type ReadingDocument, type PdfExtractionAdapter } from "./document-extraction";
 
 export const supportedDocumentMimeTypes = [
   "text/plain",
@@ -63,7 +62,7 @@ export function createDocumentImportAdapter(
         return { status: "error", message: "The document picker could not be opened." };
       }
 
-      if (picked.status === "cancelled") return picked;
+      if (picked.status === "cancelled") { return picked; }
 
       const sourceKind = sourceKindFor(picked.document);
       if (sourceKind === "unsupported") {
@@ -75,7 +74,7 @@ export function createDocumentImportAdapter(
 
       if (sourceKind === "pdf") {
         const extraction = await dependencies.pdfExtraction.extractPdf(picked.document);
-        if (extraction.status === "error") return extraction;
+        if (extraction.status === "error") { return extraction; }
         return {
           status: "imported",
           fileName: picked.document.name,
@@ -108,7 +107,7 @@ function sourceKindFor(document: PickedDocument): "plain-text" | "pdf" | "unsupp
   const mimeType = document.mimeType?.split(";", 1)[0]?.trim().toLowerCase();
   const extension = document.name.toLowerCase().split(".").pop();
 
-  if (mimeType === "application/pdf" || extension === "pdf") return "pdf";
+  if (mimeType === "application/pdf" || extension === "pdf") { return "pdf"; }
   if (
     mimeType === "text/plain" ||
     mimeType === "text/markdown" ||

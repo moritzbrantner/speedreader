@@ -117,7 +117,7 @@ function parseReadableHtml(source: string, target: URL): ParsedWebPage {
   for (const candidate of candidates) {
     const clone = cleanClone(candidate);
     const textLength = normalizedText(clone.textContent ?? "").length;
-    if (textLength === 0) continue;
+    if (textLength === 0) { continue; }
     const linkLength = [...clone.querySelectorAll("a")]
       .reduce((total, link) => total + normalizedText(link.textContent ?? "").length, 0);
     const paragraphCount = clone.querySelectorAll("p").length;
@@ -131,7 +131,7 @@ function parseReadableHtml(source: string, target: URL): ParsedWebPage {
     }
   }
 
-  if (best === undefined) return { title, regions: [] };
+  if (best === undefined) { return { title, regions: [] }; }
   const root = cleanClone(best);
   const blocks = [...root.querySelectorAll<HTMLElement>(blockSelector)]
     .filter((element) => !hasSelectedBlockAncestor(element, root));
@@ -139,7 +139,7 @@ function parseReadableHtml(source: string, target: URL): ParsedWebPage {
     .map((element, sourceLineIndex) => regionFromElement(element, sourceLineIndex))
     .filter((region): region is DocumentTextRegion => region !== undefined);
 
-  if (regions.length > 0) return { title, regions };
+  if (regions.length > 0) { return { title, regions }; }
   const text = normalizedText(root.textContent ?? "");
   return {
     title,
@@ -156,7 +156,7 @@ function cleanClone(element: HTMLElement): HTMLElement {
 function hasSelectedBlockAncestor(element: HTMLElement, root: HTMLElement): boolean {
   let parent = element.parentElement;
   while (parent !== null && parent !== root) {
-    if (parent.matches(blockSelector)) return true;
+    if (parent.matches(blockSelector)) { return true; }
     parent = parent.parentElement;
   }
   return false;
@@ -167,7 +167,7 @@ function regionFromElement(
   sourceLineIndex: number,
 ): DocumentTextRegion | undefined {
   const text = normalizedText(element.textContent ?? "");
-  if (text === "") return undefined;
+  if (text === "") { return undefined; }
   const role = roleForElement(element);
   return createTextRegion(
     sourceLineIndex,
@@ -178,12 +178,12 @@ function regionFromElement(
 }
 
 function roleForElement(element: HTMLElement): DocumentTextRole {
-  if (element.matches("h1,h2,h3,h4,h5,h6")) return "heading";
-  if (element.matches("figcaption")) return "caption";
-  if (element.matches("table")) return "table";
+  if (element.matches("h1,h2,h3,h4,h5,h6")) { return "heading"; }
+  if (element.matches("figcaption")) { return "caption"; }
+  if (element.matches("table")) { return "table"; }
   const semanticHint = (element.id + " " + element.className).toLowerCase();
-  if (/footnote|endnote|reference/.test(semanticHint)) return "footnote";
-  if (/sidebar|related|recommend/.test(semanticHint)) return "sidebar";
+  if (/footnote|endnote|reference/.test(semanticHint)) { return "footnote"; }
+  if (/sidebar|related|recommend/.test(semanticHint)) { return "sidebar"; }
   return "content";
 }
 

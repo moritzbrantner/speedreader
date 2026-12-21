@@ -67,12 +67,12 @@ export function createHttpPdfExtractionAdapter(
 
 async function loadPdfFromUri(source: PdfDocumentSource, fetchImplementation: Fetch): Promise<Blob> {
   const response = await fetchImplementation(source.uri);
-  if (!response.ok) throw new Error("Unable to read local PDF");
+  if (!response.ok) { throw new Error("Unable to read local PDF"); }
   return response.blob();
 }
 
 function parsePayload(text: string): unknown {
-  if (text === "") return undefined;
+  if (text === "") { return undefined; }
   try {
     return JSON.parse(text) as unknown;
   } catch {

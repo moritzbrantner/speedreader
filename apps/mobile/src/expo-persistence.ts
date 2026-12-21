@@ -23,7 +23,7 @@ export function createExpoReaderPersistence(
 ): ReaderPersistence {
   const storage: SerializedReaderStorage = {
     async read() {
-      if (dependencies.stateFileUri === undefined) return undefined;
+      if (dependencies.stateFileUri === undefined) { return undefined; }
       try {
         return await dependencies.read(dependencies.stateFileUri);
       } catch {
