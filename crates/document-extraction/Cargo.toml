@@ -4,7 +4,7 @@ version = "0.0.0"
 edition = "2021"
 
 [dependencies]
-lopdf = "0.47.0"
+lopdf = "0.48.0"
 moenarch-image-analysis-ocr = { git = "https://github.com/moritzbrantner/visual-analysis", rev = "efa1669b476856fda9aeccef23c30c0eba719c63", optional = true }
 semantic-core = { package = "moenarch-semantic-core", git = "https://github.com/moritzbrantner/moenarch-foundation", rev = "d0edfd5ab837c2be04040d149ca113bfee9910c7" }
 serde = { version = "1", features = ["derive"] }
@@ -15,4 +15,4 @@ default = ["structured-ocr"]
 structured-ocr = ["dep:moenarch-image-analysis-ocr"]
 
 [dev-dependencies]
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
