@@ -209,3 +209,50 @@ test("the durable controller remains usable when persistence rejects", async () 
   expect(durableController?.restored).toBeTrue();
   act(() => renderer?.unmount());
 });
+
+function RerenderHarness({ session }: Readonly<{ session: ReadingSession }>) {
+  controller = useReadingSession({ initialSession: session });
+  return null;
+}
+
+test("re-rendering during playback does not restart the current chunk's time", async () => {
+  // 600 words per minute: one word every 100 ms.
+  const session = {
+    ...createReadingSession("one two three", { wordsPerMinute: 600 }),
+    status: "playing" as const,
+  };
+  let renderer: ReturnType<typeof create> | undefined;
+  act(() => {
+    renderer = create(<RerenderHarness session={session} />);
+  });
+
+  const deadline = performance.now() + 160;
+  while (performance.now() < deadline) {
+    await act(async () => {
+      renderer?.update(<RerenderHarness session={session} />);
+      await Bun.sleep(20);
+    });
+  }
+
+  expect(controller?.snapshot.session.chunkIndex).toBeGreaterThanOrEqual(1);
+  act(() => renderer?.unmount());
+});
+
+test("settings changed together are all applied", () => {
+  let renderer: ReturnType<typeof create> | undefined;
+  act(() => {
+    renderer = create(<RerenderHarness session={createReadingSession("one two three four")} />);
+  });
+  act(() => {
+    controller?.dispatch({ type: "set-wpm", wordsPerMinute: 450 });
+    controller?.dispatch({ type: "set-chunk-size", chunkSize: 2 });
+    controller?.dispatch({ type: "set-segmentation", segmentation: "punctuation" });
+  });
+
+  expect(controller?.snapshot.session.settings).toEqual({
+    wordsPerMinute: 450,
+    chunkSize: 2,
+    segmentation: "punctuation",
+  });
+  act(() => renderer?.unmount());
+});

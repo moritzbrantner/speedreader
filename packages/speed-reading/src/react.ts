@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   type ReaderChunk,
@@ -67,12 +67,19 @@ export function useReadingSession(options: UseReadingSessionOptions): ReadingSes
     options.initialSession ?? createReadingSession(""),
   );
   const session = options.session ?? uncontrolledSession;
-  const snapshot = snapshotFor(session);
+  const snapshot = useMemo(() => snapshotFor(session), [session]);
+  // Events dispatched before the next render build on each other instead of on the rendered session.
+  const latest = useRef({ options, session });
+  useLayoutEffect(() => {
+    latest.current = { options, session };
+  });
   const dispatch = useCallback((event: ReadingSessionEvent) => {
-    const nextSession = transitionReadingSession(session, event);
-    if (options.session === undefined) { setUncontrolledSession(nextSession); }
-    options.onSessionChange?.(nextSession);
-  }, [options, session]);
+    const { options: currentOptions, session: currentSession } = latest.current;
+    const nextSession = transitionReadingSession(currentSession, event);
+    latest.current = { options: currentOptions, session: nextSession };
+    if (currentOptions.session === undefined) { setUncontrolledSession(nextSession); }
+    currentOptions.onSessionChange?.(nextSession);
+  }, []);
 
   useEffect(() => {
     const { currentChunk, session: currentSession } = snapshot;

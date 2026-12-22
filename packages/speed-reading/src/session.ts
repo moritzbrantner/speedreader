@@ -147,8 +147,31 @@ export function parseReadingSession(serialized: string): ReadingSession {
   }).session;
 }
 
-function chunksFor(text: string, settings: ReaderSettings): readonly ReaderChunk[] {
-  return chunkText(text, settings.chunkSize, settings.segmentation);
+type ChunkedText = Readonly<{
+  text: string;
+  chunkSize: number;
+  segmentation: SegmentationPolicy;
+  chunks: readonly ReaderChunk[];
+}>;
+
+// Every step takes several snapshots of the same text, so the latest results are kept: the
+// document being read and, with semantic filters, the projection of it that is on screen.
+const maximumChunkedTexts = 2;
+let chunkedTexts: readonly ChunkedText[] = [];
+
+function chunksFor(
+  text: string,
+  { chunkSize, segmentation }: ReaderSettings,
+): readonly ReaderChunk[] {
+  const known = chunkedTexts.find((entry) =>
+    entry.chunkSize === chunkSize && entry.segmentation === segmentation && entry.text === text,
+  );
+  if (known !== undefined) { return known.chunks; }
+
+  const chunks = chunkText(text, chunkSize, segmentation);
+  chunkedTexts = [{ text, chunkSize, segmentation, chunks }, ...chunkedTexts]
+    .slice(0, maximumChunkedTexts);
+  return chunks;
 }
 
 function assertPositiveInteger(value: unknown, label: string): asserts value is number {
