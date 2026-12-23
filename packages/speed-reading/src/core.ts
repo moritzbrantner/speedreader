@@ -30,18 +30,25 @@ export function wordsFromText(text: string): readonly string[] {
   return normalized === "" ? [] : normalized.split(/\s+/u);
 }
 
+// A word or a number. Separators inside a number ("3.14", "10:30") do not end it, and its
+// currency or percent sign stays with it because it carries meaning.
+const punctuatedSegment =
+  /\p{Sc}?(?=[\p{L}\p{N}])(?:\p{N}+(?:[.,:]\p{N}+)*|[\p{L}\p{M}'’-])+(?:[%‰]|\p{Sc})?[.!?,;:…]*/gu;
+
 export function segmentsFromText(
   text: string,
   segmentation: SegmentationPolicy = "whitespace",
 ): readonly string[] {
   if (segmentation === "whitespace") { return wordsFromText(text); }
 
-  return text.match(/\p{L}[\p{L}\p{M}\p{N}'’-]*[.!?,;:…]*/gu) ?? [];
+  return text.match(punctuatedSegment) ?? [];
 }
 
 export function pivotIndex(word: string): number {
   if (word.length === 0) { return 0; }
-  return Math.min(word.length - 1, Math.floor(word.length * 0.35));
+  const index = Math.min(word.length - 1, Math.floor(word.length * 0.35));
+  // Never point into the middle of a surrogate pair.
+  return index > 0 && (word.codePointAt(index - 1) ?? 0) > 0xffff ? index - 1 : index;
 }
 
 export function chunkText(

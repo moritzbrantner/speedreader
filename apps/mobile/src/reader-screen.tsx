@@ -632,11 +632,12 @@ function ReaderPanel({
 function PivotedChunk({ reader, theme }: Readonly<{ reader: SpeedReaderController; theme: Theme }>) {
   const chunk = reader.currentChunk;
   if (chunk === undefined) { return null; }
+  const focus = String.fromCodePoint(chunk.text.codePointAt(chunk.pivot) ?? 0);
   return (
     <>
       {chunk.text.slice(0, chunk.pivot)}
-      <Text style={{ color: theme.accent }}>{chunk.text[chunk.pivot]}</Text>
-      {chunk.text.slice(chunk.pivot + 1)}
+      <Text style={{ color: theme.accent }}>{focus}</Text>
+      {chunk.text.slice(chunk.pivot + focus.length)}
     </>
   );
 }

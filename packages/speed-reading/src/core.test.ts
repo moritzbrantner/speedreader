@@ -27,6 +27,25 @@ test("pivot uses a stable optimal-recognition-point approximation", () => {
   expect(pivotIndex("")).toBe(0);
 });
 
+test("pivot never splits a surrogate pair", () => {
+  for (const { text, pivot } of chunkText("😀 a😀 😀😀😀 𝒳𝒴")) {
+    const focus = String.fromCodePoint(text.codePointAt(pivot) ?? 0);
+    const pieces = [text.slice(0, pivot), focus, text.slice(pivot + focus.length)];
+    expect(pieces.join("")).toBe(text);
+    expect(pieces.every((piece) => !/\p{Surrogate}/u.test(piece))).toBeTrue();
+  }
+});
+
+test("punctuation-aware segmentation keeps numbers", () => {
+  const segments = (text: string) => segmentsFromText(text, "punctuation");
+  expect(segments("In 2026, prices rose 3.5% to $1,200.")).toEqual([
+    "In", "2026,", "prices", "rose", "3.5%", "to", "$1,200.",
+  ]);
+  expect(segments("At 10:30 (room 4) we met: 5€!")).toEqual([
+    "At", "10:30", "room", "4", "we", "met:", "5€!",
+  ]);
+});
+
 test("pacing scales with the number of words in a chunk", () => {
   expect(millisecondsPerChunk(300, 2)).toBe(400);
 });
