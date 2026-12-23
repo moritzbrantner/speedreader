@@ -10,3 +10,11 @@ concerns into it. Platform applications own presentation and adapters.
 Run `bun run ci` for the complete local gate. Run the narrower package check
 first when changing one surface. GitHub Actions mirrors this command and should
 remain runnable with `act`.
+
+## Shared conventions
+
+`conventions.json` selects this repository's modules from
+[`coding-agent-conventions`](https://github.com/moritzbrantner/coding-agent-conventions).
+No copy is kept here: read the current rules that cover your change at the source,
+or list them with `coding-tooling conventions resolve`. This file wins where they
+conflict.
