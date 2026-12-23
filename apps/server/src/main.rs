@@ -1,4 +1,7 @@
-use std::collections::BTreeMap;
+use std::{
+    collections::BTreeMap,
+    net::{IpAddr, Ipv4Addr, SocketAddr},
+};
 
 use axum::{body::Bytes, extract::State, http::StatusCode, routing::post, Json, Router};
 use document_extraction::{
@@ -7,6 +10,8 @@ use document_extraction::{
 };
 use image_analysis_ocr::OcrPreset;
 use serde::Deserialize;
+
+const DEFAULT_ADDRESS: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 3001);
 
 #[derive(Clone)]
 struct AppState;
@@ -25,13 +30,25 @@ struct ExtractRequestPage {
     ocr_text: Option<String>,
 }
 
+/// `SPEEDREADER_SERVER_ADDR`, or loopback so that the unauthenticated service is not exposed.
+fn listen_address(configured: Option<&str>) -> Result<SocketAddr, String> {
+    configured.map_or(Ok(DEFAULT_ADDRESS), |value| {
+        value.parse().map_err(|_| {
+            format!("SPEEDREADER_SERVER_ADDR must be an IP address and port, got {value:?}")
+        })
+    })
+}
+
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
+    let configured = std::env::var("SPEEDREADER_SERVER_ADDR").ok();
+    let address = listen_address(configured.as_deref())
+        .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?;
     let app = Router::new()
         .route("/extract", post(extract))
         .route("/extract/pdf", post(extract_pdf))
         .with_state(AppState);
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3001").await?;
+    let listener = tokio::net::TcpListener::bind(address).await?;
     axum::serve(listener, app).await
 }
 
@@ -136,5 +153,17 @@ mod tests {
         assert_eq!(document.pages.len(), 2);
         assert!(document.pages[1].regions[0].ocr.is_some());
         assert_eq!(document.pages[1].source_image_size, None);
+    }
+
+    #[test]
+    fn listens_on_loopback_unless_an_address_is_configured() {
+        assert_eq!(listen_address(None), Ok(DEFAULT_ADDRESS));
+        assert_eq!(
+            listen_address(Some("0.0.0.0:8080")),
+            Ok("0.0.0.0:8080".parse().unwrap())
+        );
+        assert!(listen_address(Some("3001"))
+            .unwrap_err()
+            .contains("SPEEDREADER_SERVER_ADDR"));
     }
 }

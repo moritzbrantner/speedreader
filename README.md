@@ -26,7 +26,7 @@ The GitHub Pages build does not need an extraction server. PDFs with embedded te
 
 PDF bytes and rendered page pixels stay in the browser. The OCR detection and recognition models are downloaded lazily from the upstream `ocrs` model host on first scanned-PDF use, verified against pinned SHA-256 digests, and are not vendored into this repository or the Pages bundle. The current browser OCR model is intended primarily for printed Latin-script text; embedded-text PDFs do not have that limitation.
 
-A configured `NEXT_PUBLIC_EXTRACTION_URL` remains an explicit HTTP extraction override. This keeps hosted/server deployments and the existing service contract available without making GitHub Pages depend on a backend.
+A configured `NEXT_PUBLIC_EXTRACTION_URL` remains an explicit HTTP extraction override. This keeps hosted/server deployments and the existing service contract available without making GitHub Pages depend on a backend. The service in `apps/server` listens on `127.0.0.1:3001`; set `SPEEDREADER_SERVER_ADDR` (for example `0.0.0.0:3001`) to change that. It has no authentication, so put it behind a proxy before exposing it.
 
 ## Webpage extraction
 
