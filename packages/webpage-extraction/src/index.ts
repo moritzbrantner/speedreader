@@ -72,7 +72,7 @@ export async function extractRemoteWebPageDocument(
     if (!response.ok) {
       return {
         ok: false,
-        message: "Remote webpage extraction failed with HTTP " + response.status + ".",
+        message: "The remote reader could not open this page (HTTP " + response.status + "). Check the address, or copy the text of the page and import that.",
       };
     }
     const markdown = await response.text();
@@ -83,7 +83,7 @@ export async function extractRemoteWebPageDocument(
     if (parsed.regions.length === 0) {
       return {
         ok: false,
-        message: "The remote reader could not find readable article text.",
+        message: "The remote reader found no readable text on this page.",
       };
     }
     return createWebPageExtractionResult(parsed, target, "remote-reader");
@@ -323,11 +323,18 @@ function createRegion(
   };
 }
 
+// A link target may contain one level of parentheses ("/wiki/Chunking_(psychology)") and a quoted
+// title with more of them; a label may contain brackets ("[[1]](#cite)").
+const markdownTarget = String.raw`\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\s*\)`;
+// The remote reader numbers images ("Image 3: caption"); only the caption is worth reading.
+const markdownImage = new RegExp(String.raw`!\[(?:Image \d+(?::\s*)?)?([^\[\]]*)\]` + markdownTarget, "g");
+const markdownLink = new RegExp(String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + markdownTarget, "g");
+
 function stripMarkdown(value: string): string {
   return normalizedText(
     value
-      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(markdownImage, "$1")
+      .replace(markdownLink, "$1")
       .replace(/[\x60*_~]/g, "")
       .replace(/<[^>]+>/g, " "),
   );
