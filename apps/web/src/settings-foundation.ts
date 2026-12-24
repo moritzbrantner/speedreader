@@ -344,7 +344,6 @@ export function restoreUserScopeFromStorage(
       storage.setItem(SETTINGS_STORAGE_KEY, session.exportScope("user"));
       return {
         persistenceAvailable: true,
-        notice: "Existing reader preferences were migrated into the shared settings foundation.",
       };
     } catch {
       return {

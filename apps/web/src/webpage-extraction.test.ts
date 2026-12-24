@@ -77,7 +77,7 @@ test("never sends local or private-network URLs to the remote reader", async () 
   expect(requests).toBe(1);
   expect(result).toEqual({
     ok: false,
-    message: "Failed to fetch Local and private-network addresses are never sent to the remote reader fallback.",
+    message: "The website does not let other sites open this page. Local and private-network addresses are never sent to the remote reader fallback.",
   });
 });
 

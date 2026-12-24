@@ -85,9 +85,10 @@ export async function extractWebPageDocument(
       }
     }
   } catch (error) {
-    directFailure = error instanceof Error
+    // Browsers report a blocked cross-site request as a TypeError without a usable reason.
+    directFailure = error instanceof Error && !(error instanceof TypeError)
       ? error.message
-      : "The website could not be fetched in the browser.";
+      : "The website does not let other sites open this page.";
   }
 
   return extractRemoteWebPageDocument(target.href, {

@@ -4,6 +4,7 @@ import {
   extractRemoteWebPageDocument,
   isSafeForRemoteReader,
   normalizeWebUrl,
+  parseRemoteReaderResponse,
 } from "./index";
 
 test("normalizes public web URLs and rejects non-web schemes or credentials", () => {
@@ -77,6 +78,21 @@ test("keeps local, private, and single-label hosts out of remote extraction", as
   });
 });
 
+
+test("reads link and image captions without their addresses", () => {
+  const parsed = parseRemoteReaderResponse([
+    "Markdown Content:",
+    "[![Image 1](https://img.example/a.jpg)](https://example.com/File:Muse_(cropped).jpg)",
+    "",
+    "![Image 2: A muse](https://img.example/b.jpg)",
+    "",
+    'Methods include [chunking](https://example.com/Chunking_(psychology) "Chunking (psychology)") and more.[[1]](https://example.com/#cite-1)',
+  ].join("\n"), new URL("https://example.com/"));
+  expect(parsed.regions.map((region) => region.text)).toEqual([
+    "A muse",
+    "Methods include chunking and more.[1]",
+  ]);
+});
 
 test("keeps capped document text and semantic regions consistent", async () => {
   const oversized = "x".repeat(600_000);
