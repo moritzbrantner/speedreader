@@ -50,6 +50,8 @@ export type ReadingSessionController = Readonly<{
 
 export type DurableSpeedReaderController = SpeedReaderController & Readonly<{
   document: ReadingDocument;
+  /** The text being read: the document, or the parts of it chosen with `setReadingText`. */
+  readingText: string;
   restored: boolean;
   openDocument: (document: ReadingDocument) => void;
   setReadingText: (text: string) => void;
@@ -225,6 +227,7 @@ export function useDurableSpeedReader(
     document,
     isPlaying: snapshot.session.status === "playing",
     progress: snapshot.progress,
+    readingText: session.text,
     restored,
     settings: snapshot.session.settings,
     openDocument,

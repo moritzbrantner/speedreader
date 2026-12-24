@@ -157,7 +157,7 @@ export function SemanticPagePreviews({
           Page previews
         </h3>
         <p style={{ margin: 0 }}>
-          Solid boxes are excluded from reading; dashed boxes are included. The boxes follow the current semantic filter policy.
+          Solid boxes are excluded from reading; dashed boxes are included. The boxes follow the choices below.
         </p>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", fontSize: "0.875rem", gap: 12 }}>

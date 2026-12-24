@@ -17,9 +17,9 @@ test("reads pasted plain text without contacting the extraction service", async 
 
   await sourceText.fill("Alpha beta gamma delta");
   await expect(currentChunk).toHaveText("Alpha");
-  await expect(reader.getByText("0 / 4", { exact: true })).toBeVisible();
+  await expect(reader.getByText("Word 1 of 4", { exact: true })).toBeVisible();
 
-  await reader.getByRole("slider").fill("60");
+  await reader.getByLabel("Speed").fill("60");
   await page.getByRole("heading", { name: "Speedreader" }).click();
   await page.keyboard.press("Space");
   await expect(reader.getByRole("button", { name: "Pause" })).toBeVisible();
@@ -34,65 +34,98 @@ test("reads pasted plain text without contacting the extraction service", async 
   await reader.getByRole("button", { name: "Next" }).click();
   await reader.getByRole("button", { name: "Next" }).click();
   await expect(currentChunk).toHaveText("Finished");
-  await expect(reader.getByText("4 / 4", { exact: true })).toBeVisible();
+  await expect(reader.getByText("End of the text", { exact: true })).toBeVisible();
   expect(extractionRequests).toBe(0);
 });
 
-test("keeps the centered reader above side-by-side source choices", async ({ page }) => {
+test("shows the whole reader before the settings and offers one Import action", async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+
+    const reader = page.getByRole("region", { name: "Reader" });
+    await expect(page.getByRole("button", { name: "Import", exact: true })).toBeInViewport();
+    await expect(reader.getByRole("button", { name: "Play" })).toBeInViewport();
+    await expect(page.getByLabel("Or choose a PDF")).toHaveCount(0);
+
+    const focusBox = await reader.getByTestId("reader-focus").boundingBox();
+    const settingsBox = await reader.getByRole("group", { name: "Reading settings" }).boundingBox();
+    if (focusBox === null || settingsBox === null) { throw new Error("The reader is not visible."); }
+    expect(Math.abs(focusBox.x + focusBox.width / 2 - viewport.width / 2)).toBeLessThan(24);
+    expect(settingsBox.y).toBeGreaterThanOrEqual(focusBox.y + focusBox.height);
+  }
+});
+
+test("keeps the controls in place while words of different lengths appear", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByLabel("Source text").fill("a incomprehensibilities b");
 
   const reader = page.getByRole("region", { name: "Reader" });
-  const focus = reader.getByTestId("reader-focus");
-  const settings = reader.getByRole("group", { name: "Reading settings" });
-  const sources = page.getByTestId("source-options");
-  const webSource = page.getByRole("region", { name: "Read a webpage" });
-  const pdfSource = page.getByRole("region", { name: "Read a PDF" });
-  const viewport = page.viewportSize();
-  const focusBox = await focus.boundingBox();
-  const settingsBox = await settings.boundingBox();
-  const sourcesBox = await sources.boundingBox();
-  const webBox = await webSource.boundingBox();
-  const pdfBox = await pdfSource.boundingBox();
-  const previousBox = await reader.getByRole("button", { name: "Previous" }).boundingBox();
-  const playBox = await reader.getByRole("button", { name: "Play" }).boundingBox();
-  const nextBox = await reader.getByRole("button", { name: "Next" }).boundingBox();
-  const webActionBox = await page.getByRole("button", { name: "Extract webpage" }).boundingBox();
+  const play = reader.getByRole("button", { name: "Play" });
+  const before = await play.boundingBox();
+  await reader.getByRole("button", { name: "Next" }).click();
+  await expect(reader.getByRole("status")).toHaveText("incomprehensibilities");
+  expect((await play.boundingBox())?.y).toBe(before?.y);
+});
 
-  expect(viewport).not.toBeNull();
-  expect(focusBox).not.toBeNull();
-  expect(settingsBox).not.toBeNull();
-  expect(sourcesBox).not.toBeNull();
-  expect(webBox).not.toBeNull();
-  expect(pdfBox).not.toBeNull();
-  expect(previousBox).not.toBeNull();
-  expect(playBox).not.toBeNull();
-  expect(nextBox).not.toBeNull();
-  expect(webActionBox).not.toBeNull();
-  if (
-    viewport === null ||
-    focusBox === null ||
-    settingsBox === null ||
-    sourcesBox === null ||
-    webBox === null ||
-    pdfBox === null ||
-    previousBox === null ||
-    playBox === null ||
-    nextBox === null ||
-    webActionBox === null
-  ) { return; }
+test("keeps the reading place when the number of words at a time changes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Source text").fill("one two three four five six seven eight");
+  const reader = page.getByRole("region", { name: "Reader" });
+  await reader.getByLabel("Position in the text").fill("5");
+  await expect(reader.getByRole("status")).toHaveText("six");
+  await reader.getByLabel("Words at a time").selectOption("2");
+  await expect(reader.getByRole("status")).toHaveText("five six");
+  await expect(reader.getByText("Step 3 of 4", { exact: true })).toBeVisible();
+});
 
-  const focusCenter = focusBox.x + focusBox.width / 2;
-  expect(Math.abs(focusCenter - viewport.width / 2)).toBeLessThan(24);
-  expect(settingsBox.y).toBeGreaterThanOrEqual(focusBox.y + focusBox.height);
-  expect(sourcesBox.y).toBeGreaterThanOrEqual(settingsBox.y + settingsBox.height);
-  expect(Math.abs(webBox.y - pdfBox.y)).toBeLessThan(4);
-  expect(webBox.x + webBox.width).toBeLessThanOrEqual(pdfBox.x);
-  expect(Math.abs(previousBox.y - playBox.y)).toBeLessThan(4);
-  expect(Math.abs(playBox.y - nextBox.y)).toBeLessThan(4);
-  expect(previousBox.width).toBeLessThan(160);
-  expect(playBox.width).toBeLessThan(160);
-  expect(nextBox.width).toBeLessThan(160);
-  expect(webActionBox.width).toBeLessThan(webBox.width * 0.75);
+test("reads the text again from the end and says when there is none", async ({ page }) => {
+  await page.goto("/");
+  const reader = page.getByRole("region", { name: "Reader" });
+  await reader.getByLabel("Speed").fill("60");
+  await page.getByLabel("Source text").fill("Alpha beta");
+  await reader.getByLabel("Position in the text").fill("2");
+  await reader.getByRole("button", { name: "Read again" }).click();
+  await expect(reader.getByRole("status")).toHaveText("Alpha");
+  await expect(reader.getByRole("button", { name: "Pause" })).toBeVisible();
+
+  await page.getByLabel("Source text").fill("");
+  await expect(reader.getByRole("status")).toHaveText("No text to read yet");
+  await expect(reader.getByRole("button", { name: "Play" })).toBeDisabled();
+});
+
+test("Space activates a focused button instead of starting the reader", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Import", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("dialog", { name: "Import" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Import" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("shows the detected kind before importing and lets the reader correct it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Import" });
+  await dialog.getByLabel("Paste text or a web address").fill("https://news.example/article");
+  await expect(dialog.getByLabel("Web page")).toBeChecked();
+  await expect(dialog.getByRole("button", { name: "Import web page" })).toBeEnabled();
+  await dialog.getByLabel("Text", { exact: true }).check();
+  await dialog.getByRole("button", { name: "Import text" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByLabel("Source text")).toHaveValue("https://news.example/article");
+});
+
+test("keeps the dialog open with a readable message when a page cannot be opened", async ({ page }) => {
+  await page.route("https://blocked.example/**", (route) => route.abort());
+  await page.goto("/");
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Import" });
+  await dialog.getByLabel("Paste text or a web address").fill("https://blocked.example/article");
+  await dialog.getByRole("button", { name: "Import web page" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("does not let other sites open this page");
 });
 
 test("keeps long unbroken chunks inside the centered reader on narrow screens", async ({ page }) => {
@@ -147,23 +180,25 @@ test("feeds a mocked PDF reading document into the reader", async ({ page }) => 
   await page.goto("/");
 
   const extractionRequestPromise = page.waitForRequest(`**${extractionPath}`);
-  await page.getByLabel("Import PDF").setInputFiles({
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByLabel("Or choose a PDF").setInputFiles({
     buffer: Buffer.from("%PDF-1.7 fixture"),
     mimeType: "application/pdf",
     name: "fixture.pdf",
   });
+  await page.getByRole("button", { name: "Import PDF" }).click();
 
   const extractionRequest = await extractionRequestPromise;
   expect(extractionRequest.method()).toBe("POST");
   expect(await extractionRequest.headerValue("content-type")).toBe("application/pdf");
   expect(extractionRequest.postDataBuffer()).toEqual(Buffer.from("%PDF-1.7 fixture"));
 
-  await expect(page.getByRole("status").filter({ hasText: "Imported 1 pages." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Imported fixture.pdf, 1 page." })).toBeVisible();
   await expect(page.getByLabel("Source text")).toHaveValue(extractedText);
 
   const reader = page.getByRole("region", { name: "Reader" });
   await expect(reader.getByRole("status")).toHaveText("Extracted");
-  await expect(reader.getByText("0 / 4", { exact: true })).toBeVisible();
+  await expect(reader.getByText("Word 1 of 4", { exact: true })).toBeVisible();
 });
 
 test("restores plain-text preferences and progress after a browser restart", async ({ page }) => {
@@ -172,7 +207,7 @@ test("restores plain-text preferences and progress after a browser restart", asy
   const sourceText = page.getByLabel("Source text");
   const reader = page.getByRole("region", { name: "Reader" });
   await sourceText.fill("Durable browser progress works");
-  await reader.getByRole("slider").fill("420");
+  await reader.getByLabel("Speed").fill("420");
   await reader.getByRole("button", { name: "Next" }).click();
   await reader.getByRole("button", { name: "Next" }).click();
   await expect(reader.getByRole("status")).toHaveText("progress");
@@ -181,8 +216,8 @@ test("restores plain-text preferences and progress after a browser restart", asy
 
   await expect(sourceText).toHaveValue("Durable browser progress works");
   await expect(reader.getByRole("status")).toHaveText("progress");
-  await expect(reader.getByRole("slider")).toHaveValue("420");
-  await expect(reader.getByText("2 / 4", { exact: true })).toBeVisible();
+  await expect(reader.getByLabel("Speed")).toHaveValue("420");
+  await expect(reader.getByText("Word 3 of 4", { exact: true })).toBeVisible();
 });
 
 
@@ -208,8 +243,9 @@ test("extracts the readable article from a pasted webpage URL", async ({ page })
   });
 
   await page.goto("/");
-  await page.getByLabel("Web address").fill(articleUrl);
-  await page.getByRole("button", { name: "Extract webpage" }).click();
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByLabel("Paste text or a web address").fill(articleUrl);
+  await page.getByRole("button", { name: "Import web page" }).click();
 
   await expect(
     page.getByRole("status").filter({
