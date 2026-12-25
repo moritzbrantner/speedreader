@@ -7,9 +7,9 @@ reader core in `packages/speed-reading/src/core.ts` is platform-neutral: never
 import React, DOM, React Native, Next.js, Expo, Tauri, storage, or extraction
 concerns into it. Platform applications own presentation and adapters.
 
-Run `bun run ci` for the complete local gate. Run the narrower package check
-first when changing one surface. GitHub Actions mirrors this command and should
-remain runnable with `act`.
+Pull request CI is the complete gate; it runs `bun run ci`, which compiles the
+desktop app twice and is slow locally. Before a push, run the narrower package check
+of the surface you changed. The workflow should remain runnable with `act`.
 
 ## Shared conventions
 
