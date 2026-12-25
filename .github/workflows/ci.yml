@@ -15,8 +15,51 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A merge leaves the files its pull request was just validated on; then nothing is run again on main.
+  tree:
+    name: Passed Tree
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      hit: ${{ steps.passed.outputs.hit }}
+      key: ${{ steps.passed.outputs.key }}
+      run_url: ${{ steps.passed.outputs.run_url }}
+      cache-key: ${{ steps.cache.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      # Pull requests build on the Rust cache that only main stores. So main still runs in full when a Rust
+      # release, a manifest, a lockfile or this workflow is new since its last full run, or after 7 days.
+      - name: Read the current Rust release
+        id: rust
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          release=$(curl -fsSL --retry 3 https://static.rust-lang.org/dist/channel-rust-stable.toml.sha256 | cut -c1-64) || release=unknown-$GITHUB_RUN_ID
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+      - name: Look for a full run on main with the same Rust cache
+        id: cache
+        if: ${{ github.event_name == 'push' }}
+        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+        with:
+          check: main-rust-cache
+          paths: |
+            :(glob)**/Cargo.toml
+            :(glob)**/Cargo.lock
+            .github/workflows/ci.yml
+          extra: ${{ steps.rust.outputs.release }}
+      - id: passed
+        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+        with:
+          mode: tree
+          enabled: ${{ steps.cache.outputs.hit == 'true' }}
+
   browser-runtime:
     name: Build or reuse browser runtime
+    needs: tree
+    if: ${{ needs.tree.outputs.hit != 'true' }}
     permissions:
       actions: read
       contents: read
@@ -51,7 +94,8 @@ jobs:
 
   verify:
     name: Verify against prepared browser runtime
-    needs: browser-runtime
+    needs: ["tree", "browser-runtime"]
+    if: ${{ needs.tree.outputs.hit != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -125,10 +169,17 @@ jobs:
   merge-ready:
     name: merge-ready
     if: ${{ always() }}
-    needs: ["browser-runtime", "verify"]
+    needs: ["tree", "browser-runtime", "verify"]
     runs-on: ubuntu-latest
     steps:
-      - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@b0f25f241d76af2584dfc9e375084ff5c5cb97da
+      - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
         with:
           needs: ${{ toJSON(needs) }}
           required: '["browser-runtime", "verify"]'
+          passed-tree: tree
+      - name: Remember that main stored this Rust cache
+        if: ${{ github.event_name == 'push' && needs.tree.outputs.hit != 'true' }}
+        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+        with:
+          mode: record
+          key: ${{ needs.tree.outputs.cache-key }}
