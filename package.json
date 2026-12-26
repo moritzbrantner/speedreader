@@ -19,12 +19,15 @@
     "desktop:bundle": "bun --filter @speedreader/desktop bundle",
     "document-extraction:test": "cargo test -p document-extraction",
     "lint": "oxlint apps packages --format=github",
-    "test": "turbo run test && bun test tests",
+    "test": "turbo run test && bun run parity:test",
+    "test:bun": "turbo run test --filter=!./apps/desktop && bun run parity:test",
+    "test:rust": "cargo nextest run --profile ci -p document-extraction -p speedreader-server && cargo test --doc -p document-extraction && cargo nextest run --config-file .config/nextest.toml --profile ci-desktop --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "parity:test": "bun test tests --reporter=junit --reporter-outfile=test-reports/parity.xml",
     "typecheck": "turbo run typecheck",
     "wasm:build": "bash scripts/build-document-extraction-wasm.sh",
     "wasm:check": "cargo check --target wasm32-unknown-unknown -p document-extraction-wasm",
     "build:prepared": "turbo run build",
-    "ci:prepared": "bun run lint && bun run typecheck && bun run test && bun run document-extraction:test && bun run wasm:check && bun run build:prepared && bun run cargo:check"
+    "ci:prepared": "bun run lint && bun run typecheck && bun run test:bun && bun run test:rust && bun run wasm:check && bun run build:prepared && bun run cargo:check"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

@@ -6,7 +6,7 @@
       "outputs": ["dist/**", ".next/**", "out/**"]
     },
     "lint": { "dependsOn": ["^lint"] },
-    "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
+    "test": { "dependsOn": ["^build"], "outputs": ["coverage/**", "test-reports/**"] },
     "typecheck": { "dependsOn": ["^typecheck"] }
   }
 }

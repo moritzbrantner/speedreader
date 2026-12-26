@@ -16,7 +16,7 @@
   "scripts": {
     "build": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "bun test",
+    "test": "bun test --reporter=junit --reporter-outfile=test-reports/speed-reading.xml",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

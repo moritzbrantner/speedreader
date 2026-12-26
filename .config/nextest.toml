@@ -1,0 +1,17 @@
+# Used by `bun run test:rust`. The desktop shell is a Cargo workspace of its own and is pointed here.
+
+[store]
+# Outside `target/`, which CI restores from a cache: an old report must not count as this run's.
+dir = "test-reports/nextest"
+
+[profile.ci]
+fail-fast = false
+
+[profile.ci.junit]
+path = "rust.xml"
+
+[profile.ci-desktop]
+inherits = "ci"
+
+[profile.ci-desktop.junit]
+path = "desktop.xml"

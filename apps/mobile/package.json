@@ -6,7 +6,7 @@
     "build": "expo export --platform android --output-dir dist/android && expo export --platform ios --output-dir dist/ios",
     "dev": "expo start",
     "lint": "tsc --noEmit",
-    "test": "bun test src",
+    "test": "bun test src --reporter=junit --reporter-outfile=test-reports/mobile.xml",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
