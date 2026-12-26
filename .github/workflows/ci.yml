@@ -42,7 +42,7 @@ jobs:
       - name: Look for a full run on main with the same Rust cache
         id: cache
         if: ${{ github.event_name == 'push' }}
-        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           check: main-rust-cache
           paths: |
@@ -51,7 +51,7 @@ jobs:
             .github/workflows/ci.yml
           extra: ${{ steps.rust.outputs.release }}
       - id: passed
-        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           mode: tree
           enabled: ${{ steps.cache.outputs.hit == 'true' }}
@@ -64,7 +64,7 @@ jobs:
       actions: read
       contents: read
       packages: read
-    uses: moritzbrantner/reusable-workflows/.github/workflows/build-artifact.yml@b14fb03c3d775c682b92a49954e4d6f43aa9e281
+    uses: moritzbrantner/reusable-workflows/.github/workflows/build-artifact.yml@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
     with:
       source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
       artifact_key: speedreader-browser-runtime-v2
@@ -143,7 +143,7 @@ jobs:
 
       - name: Consume verified browser runtime
         id: browser-runtime
-        uses: moritzbrantner/reusable-workflows/.github/actions/consume-build-artifact@b14fb03c3d775c682b92a49954e4d6f43aa9e281
+        uses: moritzbrantner/reusable-workflows/.github/actions/consume-build-artifact@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           producer_run_id: ${{ needs.browser-runtime.outputs.producer_run_id }}
           receipt_artifact_name: ${{ needs.browser-runtime.outputs.receipt_artifact_name }}
@@ -172,14 +172,14 @@ jobs:
     needs: ["tree", "browser-runtime", "verify"]
     runs-on: ubuntu-latest
     steps:
-      - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+      - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           needs: ${{ toJSON(needs) }}
           required: '["browser-runtime", "verify"]'
           passed-tree: tree
       - name: Remember that main stored this Rust cache
         if: ${{ github.event_name == 'push' && needs.tree.outputs.hit != 'true' }}
-        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@fba1176f2e1d9dcb5c0ceada4eb082bcdf04dae9
+        uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           mode: record
           key: ${{ needs.tree.outputs.cache-key }}

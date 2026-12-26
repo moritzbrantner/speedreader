@@ -55,7 +55,7 @@ jobs:
       actions: read
       contents: read
       packages: read
-    uses: moritzbrantner/reusable-workflows/.github/workflows/build-artifact.yml@b14fb03c3d775c682b92a49954e4d6f43aa9e281
+    uses: moritzbrantner/reusable-workflows/.github/workflows/build-artifact.yml@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
     with:
       source_sha: ${{ github.event.workflow_run.head_sha || github.sha }}
       artifact_key: speedreader-browser-runtime-v2
@@ -109,7 +109,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Consume verified browser runtime
-        uses: moritzbrantner/reusable-workflows/.github/actions/consume-build-artifact@b14fb03c3d775c682b92a49954e4d6f43aa9e281
+        uses: moritzbrantner/reusable-workflows/.github/actions/consume-build-artifact@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           producer_run_id: ${{ needs.browser-runtime.outputs.producer_run_id }}
           receipt_artifact_name: ${{ needs.browser-runtime.outputs.receipt_artifact_name }}
