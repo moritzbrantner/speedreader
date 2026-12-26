@@ -96,11 +96,13 @@ beginning.
 ## Local development
 
 Install JavaScript dependencies with `bun install`. Browser PDF builds also need
-the Rust `wasm32-unknown-unknown` target and the matching wasm-bindgen CLI:
+the Rust `wasm32-unknown-unknown` target and the matching wasm-bindgen CLI, and
+`bun run ci` runs the Rust tests with cargo-nextest:
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
+cargo install cargo-nextest --locked
 bun run ci
 ```
 
@@ -111,3 +113,8 @@ and Expo provide their own UI while desktop is a Tauri shell around the static
 web export. Native packaging requires the corresponding host libraries. When
 those are unavailable locally, use `act -j verify` in addition to the focused
 TypeScript and platform tests.
+
+`merge-ready` compares the number of passed and skipped tests of each suite with
+`main` and fails when tests are lost. A pull request that removes or skips tests
+on purpose adds `.ratchet/<name>.json` with the `metric` that the check names,
+`by` (how many) and `reason`.

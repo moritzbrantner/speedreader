@@ -5,7 +5,7 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "tsc --noEmit",
-    "test": "bun test src",
+    "test": "bun test src --reporter=junit --reporter-outfile=test-reports/web.xml",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },

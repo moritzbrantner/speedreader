@@ -124,6 +124,14 @@ jobs:
             apps/desktop/src-tauri
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # The newest release, downloaded to a file first so that a broken download is retried.
+      - name: Install cargo-nextest
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 5 --retry-connrefused --max-time 300 \
+            -o "$RUNNER_TEMP/nextest.tar.gz" https://get.nexte.st/latest/linux
+          tar zxf "$RUNNER_TEMP/nextest.tar.gz" -C "${CARGO_HOME:-$HOME/.cargo}/bin"
+          cargo nextest --version
+
       - name: Install Tauri system dependencies
         run: |
           sudo apt-get update
@@ -166,17 +174,48 @@ jobs:
       - name: Run CI without recompiling browser runtime
         run: bun run ci:prepared
 
+      - name: Keep the test reports for merge-ready
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-reports
+          path: |
+            test-reports/**/*.xml
+            apps/**/test-reports/**/*.xml
+            packages/*/test-reports/*.xml
+            !**/node_modules/**
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
+
   merge-ready:
     name: merge-ready
     if: ${{ always() }}
     needs: ["tree", "browser-runtime", "verify"]
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
         with:
           needs: ${{ toJSON(needs) }}
           required: '["browser-runtime", "verify"]'
           passed-tree: tree
+      # Fewer passed or more skipped tests than on main fail, unless a file in `.ratchet/` declares the step.
+      - name: Compare the number of tests with main
+        if: ${{ !cancelled() && needs.tree.outputs.hit != 'true' }}
+        uses: moritzbrantner/reusable-workflows/.github/actions/ratchet@f6c8fec9aa1342de18cea8cf65d3e8cafe6efde1 # main
+        with:
+          artifacts: test-reports
+          tests: |
+            web: web.xml
+            mobile: mobile.xml
+            speed-reading: speed-reading.xml
+            webpage-extraction: webpage-extraction.xml
+            parity: parity.xml
+            rust: rust.xml
+            desktop: desktop.xml
       - name: Remember that main stored this Rust cache
         if: ${{ github.event_name == 'push' && needs.tree.outputs.hit != 'true' }}
         uses: moritzbrantner/reusable-workflows/.github/actions/passed-before@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
