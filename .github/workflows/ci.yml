@@ -205,7 +205,7 @@ jobs:
       # Fewer passed or more skipped tests than on main fail, unless a file in `.ratchet/` declares the step.
       - name: Compare the number of tests with main
         if: ${{ !cancelled() && needs.tree.outputs.hit != 'true' }}
-        uses: moritzbrantner/reusable-workflows/.github/actions/ratchet@f6c8fec9aa1342de18cea8cf65d3e8cafe6efde1 # main
+        uses: moritzbrantner/reusable-workflows/.github/actions/ratchet@2e5f88197cc3066427e75994677a8fc0074f9c55 # main
         with:
           artifacts: test-reports
           tests: |

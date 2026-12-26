@@ -9,9 +9,12 @@ fail-fast = false
 
 [profile.ci.junit]
 path = "rust.xml"
+# Otherwise an ignored test is in no number of the ratchet.
+report-skipped = "ignored"
 
 [profile.ci-desktop]
 inherits = "ci"
 
 [profile.ci-desktop.junit]
 path = "desktop.xml"
+report-skipped = "ignored"
