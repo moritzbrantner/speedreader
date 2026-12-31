@@ -3,7 +3,13 @@ use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr},
 };
 
-use axum::{body::Bytes, extract::State, http::StatusCode, routing::post, Json, Router};
+use axum::{
+    body::Bytes,
+    extract::{DefaultBodyLimit, State},
+    http::StatusCode,
+    routing::post,
+    Json, Router,
+};
 use document_extraction::{
     extract_pages, extract_pdf as extract_pdf_document, CanonicalOcr, CanonicalOcrResult,
     ExtractionError, PageInput, ReadingDocument,
@@ -12,6 +18,9 @@ use image_analysis_ocr::OcrPreset;
 use serde::Deserialize;
 
 const DEFAULT_ADDRESS: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 3001);
+/// The largest PDF `/extract/pdf` accepts; a larger body is answered with 413.
+/// `apps/mobile/src/http-pdf-extraction.ts` refuses larger files before uploading them.
+const MAX_PDF_BYTES: usize = 50 * 1024 * 1024;
 
 #[derive(Clone)]
 struct AppState;
@@ -44,12 +53,18 @@ async fn main() -> std::io::Result<()> {
     let configured = std::env::var("SPEEDREADER_SERVER_ADDR").ok();
     let address = listen_address(configured.as_deref())
         .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?;
-    let app = Router::new()
-        .route("/extract", post(extract))
-        .route("/extract/pdf", post(extract_pdf))
-        .with_state(AppState);
     let listener = tokio::net::TcpListener::bind(address).await?;
-    axum::serve(listener, app).await
+    axum::serve(listener, app()).await
+}
+
+fn app() -> Router {
+    Router::new()
+        .route("/extract", post(extract))
+        .route(
+            "/extract/pdf",
+            post(extract_pdf).layer(DefaultBodyLimit::max(MAX_PDF_BYTES)),
+        )
+        .with_state(AppState)
 }
 
 async fn extract(
@@ -72,7 +87,15 @@ async fn extract_pdf(
     State(_state): State<AppState>,
     pdf: Bytes,
 ) -> Result<Json<ReadingDocument>, (StatusCode, String)> {
-    extract_pdf_document(&pdf, &UnavailablePdfOcr)
+    // Parsing a large PDF takes long enough to stall the other requests of its worker thread.
+    tokio::task::spawn_blocking(move || extract_pdf_document(&pdf, &UnavailablePdfOcr))
+        .await
+        .map_err(|error| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("PDF extraction stopped unexpectedly: {error}"),
+            )
+        })?
         .map(Json)
         .map_err(|error| (StatusCode::UNPROCESSABLE_ENTITY, error.to_string()))
 }
@@ -124,7 +147,85 @@ impl CanonicalOcr for UnavailablePdfOcr {
 
 #[cfg(test)]
 mod tests {
+    use axum::{body::Body, http::Request};
+    use lopdf::{dictionary, Document, Object, Stream};
+    use tower::ServiceExt;
+
     use super::*;
+
+    #[tokio::test]
+    async fn pdf_endpoint_extracts_a_pdf_larger_than_two_megabytes() {
+        let pdf = pdf_with_text_and_padding("Large documents stay readable", 3 * 1024 * 1024);
+        assert!(pdf.len() > 2 * 1024 * 1024);
+
+        let response = post_pdf(pdf).await;
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        assert!(String::from_utf8(body.to_vec())
+            .unwrap()
+            .contains("Large documents stay readable"));
+    }
+
+    #[tokio::test]
+    async fn pdf_endpoint_answers_413_above_the_size_limit() {
+        let response = post_pdf(vec![0; MAX_PDF_BYTES + 1]).await;
+
+        assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    }
+
+    async fn post_pdf(pdf: Vec<u8>) -> axum::response::Response {
+        app()
+            .oneshot(
+                Request::post("/extract/pdf")
+                    .header("content-type", "application/pdf")
+                    .body(Body::from(pdf))
+                    .unwrap(),
+            )
+            .await
+            .unwrap()
+    }
+
+    /// A one-page text PDF with an unreferenced stream that brings it to the wanted size.
+    fn pdf_with_text_and_padding(text: &str, padding_bytes: usize) -> Vec<u8> {
+        let mut document = Document::with_version("1.5");
+        let pages_id = document.new_object_id();
+        let font_id = document.add_object(dictionary! {
+            "Type" => "Font",
+            "Subtype" => "Type1",
+            "BaseFont" => "Helvetica",
+        });
+        let content_id = document.add_object(Stream::new(
+            dictionary! {},
+            format!("BT /F1 12 Tf 72 720 Td ({text}) Tj ET").into_bytes(),
+        ));
+        let page_id = document.add_object(dictionary! {
+            "Type" => "Page",
+            "Parent" => pages_id,
+            "MediaBox" => vec![0.into(), 0.into(), 612.into(), 792.into()],
+            "Resources" => dictionary! { "Font" => dictionary! { "F1" => font_id } },
+            "Contents" => content_id,
+        });
+        document.objects.insert(
+            pages_id,
+            dictionary! {
+                "Type" => "Pages",
+                "Kids" => vec![Object::Reference(page_id)],
+                "Count" => 1,
+            }
+            .into(),
+        );
+        document.add_object(Stream::new(dictionary! {}, vec![b' '; padding_bytes]));
+        let catalog_id =
+            document.add_object(dictionary! { "Type" => "Catalog", "Pages" => pages_id });
+        document.trailer.set("Root", catalog_id);
+
+        let mut pdf = Vec::new();
+        document.save_to(&mut pdf).unwrap();
+        pdf
+    }
 
     #[tokio::test]
     async fn extraction_endpoint_returns_the_reading_document_contract() {
