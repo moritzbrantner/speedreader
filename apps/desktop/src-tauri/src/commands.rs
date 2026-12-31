@@ -1,4 +1,4 @@
-use std::{cell::RefCell, path::Path};
+use std::{cell::RefCell, io::Write, path::Path};
 
 use document_extraction::{
     extract_pages, extract_text, inspect_pdf, CanonicalOcr, CanonicalOcrResult, ExtractionError,
@@ -90,7 +90,10 @@ pub fn load_reader_state(app: AppHandle) -> Result<Option<String>, String> {
 
 #[tauri::command]
 pub fn save_reader_state(app: AppHandle, serialized: String) -> Result<(), String> {
-    let path = reader_state_path(&app)?;
+    write_reader_state(&reader_state_path(&app)?, &serialized)
+}
+
+fn write_reader_state(path: &Path, serialized: &str) -> Result<(), String> {
     let directory = path
         .parent()
         .ok_or_else(|| "Reader state path has no parent directory".to_string())?;
@@ -100,12 +103,26 @@ pub fn save_reader_state(app: AppHandle, serialized: String) -> Result<(), Strin
             directory.display()
         )
     })?;
-    std::fs::write(&path, serialized).map_err(|error| {
+    // Named after the process, so that two running apps never write the same temporary file.
+    let staged = path.with_extension(format!("json.{}.tmp", std::process::id()));
+    replace_file(&staged, path, serialized.as_bytes()).map_err(|error| {
+        let _ = std::fs::remove_file(&staged);
         format!(
             "Could not write reader state to {}: {error}",
             path.display()
         )
     })
+}
+
+/// Puts `content` at `path` in one step. It is written to `staged` in the same directory and
+/// flushed to disk before the rename, so an interrupted save leaves the previous file whole
+/// instead of a truncated one.
+fn replace_file(staged: &Path, path: &Path, content: &[u8]) -> std::io::Result<()> {
+    let mut file = std::fs::File::create(staged)?;
+    file.write_all(content)?;
+    file.sync_all()?;
+    drop(file);
+    std::fs::rename(staged, path)
 }
 
 fn reader_state_path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
@@ -529,6 +546,73 @@ mod tests {
 
     impl ProgressReporter for IgnoreProgress {
         fn report(&self, _event: ExtractionEvent) {}
+    }
+
+    /// An empty directory of one test, removed when the test ends.
+    struct ScratchDirectory(std::path::PathBuf);
+
+    impl ScratchDirectory {
+        fn new(test: &str) -> Self {
+            let path = std::env::temp_dir()
+                .join(format!("speedreader-desktop-{test}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&path);
+            std::fs::create_dir_all(&path).unwrap();
+            Self(path)
+        }
+
+        fn file_names(&self) -> Vec<std::ffi::OsString> {
+            std::fs::read_dir(&self.0)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect()
+        }
+    }
+
+    impl Drop for ScratchDirectory {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn saving_reader_state_replaces_the_file_instead_of_rewriting_it() {
+        let directory = ScratchDirectory::new("replaces");
+        let path = directory.0.join(READER_STATE_FILE_NAME);
+        write_reader_state(&path, "old state").unwrap();
+        // A second name for the old file shows what a save does to it: writing into it, where
+        // an interrupted save leaves it cut off, also changes what this name reads.
+        let old_file = directory.0.join("old-file");
+        std::fs::hard_link(&path, &old_file).unwrap();
+
+        write_reader_state(&path, "new state").unwrap();
+
+        assert_eq!(std::fs::read_to_string(&old_file).unwrap(), "old state");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "new state");
+    }
+
+    #[test]
+    fn saving_reader_state_leaves_no_temporary_file_behind() {
+        let directory = ScratchDirectory::new("no-temporary-file");
+        let path = directory.0.join(READER_STATE_FILE_NAME);
+
+        write_reader_state(&path, "first state").unwrap();
+        write_reader_state(&path, "second state").unwrap();
+
+        assert_eq!(directory.file_names(), [READER_STATE_FILE_NAME]);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "second state");
+    }
+
+    #[test]
+    fn a_failed_reader_state_save_removes_its_temporary_file() {
+        let directory = ScratchDirectory::new("failed-save");
+        // A directory in the place of the state file makes the final rename fail.
+        let path = directory.0.join(READER_STATE_FILE_NAME);
+        std::fs::create_dir(&path).unwrap();
+
+        let error = write_reader_state(&path, "state").unwrap_err();
+
+        assert!(error.starts_with("Could not write reader state"));
+        assert_eq!(directory.file_names(), [READER_STATE_FILE_NAME]);
     }
 
     #[test]
