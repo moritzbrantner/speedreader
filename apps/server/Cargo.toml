@@ -9,3 +9,7 @@ document-extraction = { path = "../../crates/document-extraction" }
 image-analysis-ocr = { package = "moenarch-image-analysis-ocr", git = "https://github.com/moritzbrantner/visual-analysis", rev = "efa1669b476856fda9aeccef23c30c0eba719c63" }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+[dev-dependencies]
+lopdf = "0.48.0"
+tower = { version = "0.5", features = ["util"] }

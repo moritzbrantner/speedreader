@@ -2126,9 +2126,11 @@ version = "0.0.0"
 dependencies = [
  "axum",
  "document-extraction",
+ "lopdf",
  "moenarch-image-analysis-ocr",
  "serde",
  "tokio",
+ "tower",
 ]
 
 [[package]]

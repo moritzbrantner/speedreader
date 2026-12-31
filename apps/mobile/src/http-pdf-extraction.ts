@@ -4,7 +4,14 @@ import {
   type PdfExtractionAdapter,
 } from "./document-extraction";
 
-type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+const bytesPerMegabyte = 1024 * 1024;
+/**
+ * `MAX_PDF_BYTES` of `apps/server/src/main.rs`. The service answers a larger upload with 413,
+ * but may close the connection before the app has read that answer, so the size is checked here.
+ */
+const maximumPdfBytes = 50 * bytesPerMegabyte;
+
+type Fetch =(input: string, init?: RequestInit) => Promise<Response>;
 type PdfLoader = (source: PdfDocumentSource) => Promise<Blob>;
 
 type HttpPdfExtractionOptions = Readonly<{
@@ -35,6 +42,13 @@ export function createHttpPdfExtractionAdapter(
         return { status: "error", message: "The selected PDF could not be read." };
       }
 
+      if (pdf.size > maximumPdfBytes) {
+        return {
+          status: "error",
+          message: `This PDF is too large to import. PDFs can be up to ${maximumPdfBytes / bytesPerMegabyte} MB.`,
+        };
+      }
+
       let response: Response;
       try {
         response = await fetchImplementation(options.serviceUrl, {
@@ -44,6 +58,12 @@ export function createHttpPdfExtractionAdapter(
         });
       } catch {
         return { status: "error", message: "The PDF extraction service could not be reached." };
+      }
+
+      // A proxy in front of the service may have a lower limit, and neither it nor the service
+      // answers 413 with a message meant for readers.
+      if (response.status === 413) {
+        return { status: "error", message: "This PDF is too large for the extraction service." };
       }
 
       const responseText = await response.text().catch(() => "");

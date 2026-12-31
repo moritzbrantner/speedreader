@@ -69,6 +69,38 @@ describe("HTTP PDF extraction adapter", () => {
     expect(touchedBoundary).toBeFalse();
   });
 
+  test("explains a 413 answer instead of repeating the service's technical message", async () => {
+    const adapter = createHttpPdfExtractionAdapter({
+      serviceUrl: "https://extract.example/extract/pdf",
+      loadPdf: async () => new Blob(["%PDF fixture"]),
+      fetchImplementation: async () =>
+        new Response("Failed to buffer the request body: length limit exceeded", { status: 413 }),
+    });
+
+    await expect(adapter.extractPdf({ name: "scan.pdf", uri: "file:///scan.pdf" })).resolves.toEqual({
+      status: "error",
+      message: "This PDF is too large for the extraction service.",
+    });
+  });
+
+  test("refuses a PDF above the service's size limit without uploading it", async () => {
+    let uploaded = false;
+    const adapter = createHttpPdfExtractionAdapter({
+      serviceUrl: "https://extract.example/extract/pdf",
+      loadPdf: async () => new Blob([new Uint8Array(50 * 1024 * 1024 + 1)]),
+      fetchImplementation: async () => {
+        uploaded = true;
+        return new Response();
+      },
+    });
+
+    await expect(adapter.extractPdf({ name: "scan.pdf", uri: "file:///scan.pdf" })).resolves.toEqual({
+      status: "error",
+      message: "This PDF is too large to import. PDFs can be up to 50 MB.",
+    });
+    expect(uploaded).toBeFalse();
+  });
+
   test("rejects a successful response that is not the versioned reading-document contract", async () => {
     const adapter = createHttpPdfExtractionAdapter({
       serviceUrl: "https://extract.example/extract/pdf",
